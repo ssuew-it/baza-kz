@@ -8,6 +8,7 @@ const opts = {
   serviceAccountEmail: "sa@x.iam.gserviceaccount.com",
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- test inspects loosely-typed API request objects
 type Req = Record<string, any>;
 const reqs = buildSetupRequests(opts) as Req[];
 const ofType = (type: string) => reqs.filter((r) => type in r).map((r) => r[type]);
