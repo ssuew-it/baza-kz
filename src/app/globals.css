@@ -1542,3 +1542,48 @@ a.project-tag:hover {
 .link-row .logo-initials {
   font-size: 0.9375rem;
 }
+
+/* ── Proposals ─────────────────────────────────────────────────── */
+.proposal {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+.proposal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.proposal .kv-grid:empty {
+  display: none;
+}
+.btn .count-chip {
+  margin-left: 2px;
+  padding: 1px 7px;
+  background: var(--accent);
+  color: #fff;
+}
+.reject[open] {
+  flex-basis: 100%;
+}
+.reject > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.reject > summary::-webkit-details-marker {
+  display: none;
+}
+.reject[open] > summary {
+  background: var(--fill-strong, var(--fill));
+}
+.reject-form {
+  margin-top: 10px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.reject-form .field {
+  width: 100%;
+  padding: 0;
+}

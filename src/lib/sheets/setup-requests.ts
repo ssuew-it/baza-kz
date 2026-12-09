@@ -1,5 +1,5 @@
 import type { sheets_v4 } from "@googleapis/sheets";
-import { COOPERATION_TYPES, HEADERS, SHEETS, STATUSES, type TabKey } from "./schema";
+import { COOPERATION_TYPES, HEADERS, PROPOSAL_STATUSES, SHEETS, STATUSES, type TabKey } from "./schema";
 
 type Request = sheets_v4.Schema$Request;
 
@@ -13,13 +13,14 @@ export const SHEET_IDS = {
   dziennik: 106,
   push: 107,
   ustawienia: 108,
+  zgloszenia: 109,
 } as const satisfies Record<keyof typeof SHEETS, number>;
 
 export const SEED_PROJECTS = ["DA26", "JWK26", "TWE26"] as const;
 
 const TABLE_ROWS = 500;
-const HIDDEN: (keyof typeof SHEETS)[] = ["dziennik", "push", "ustawienia"];
-const PROTECTED: (keyof typeof SHEETS)[] = ["dostep", "dziennik", "push", "ustawienia"];
+const HIDDEN: (keyof typeof SHEETS)[] = ["dziennik", "push", "ustawienia", "zgloszenia"];
+const PROTECTED: (keyof typeof SHEETS)[] = ["dostep", "dziennik", "push", "ustawienia", "zgloszenia"];
 const TABLE_NAMES: Partial<Record<TabKey, string>> = {
   firmy: "Firmy",
   projekty: "Projekty",
@@ -114,6 +115,57 @@ export function filterViewRequest(acronym: string): Request {
   };
 }
 
+function addSheetRequest(tab: keyof typeof SHEETS, index: number): Request {
+  const columns = tab === "instrukcja" ? 2 : HEADERS[tab].length;
+  return {
+    addSheet: {
+      properties: {
+        sheetId: SHEET_IDS[tab],
+        title: SHEETS[tab],
+        index,
+        hidden: HIDDEN.includes(tab) || undefined,
+        gridProperties: { rowCount: TABLE_ROWS, columnCount: columns, frozenRowCount: tab === "instrukcja" ? 0 : 1 },
+      },
+    },
+  };
+}
+
+function protectRequest(tab: keyof typeof SHEETS, editors: string[]): Request {
+  return {
+    addProtectedRange: {
+      protectedRange: {
+        range: { sheetId: SHEET_IDS[tab] },
+        description: `${SHEETS[tab]} — edycja tylko dla adminów`,
+        warningOnly: false,
+        editors: { users: editors },
+      },
+    },
+  };
+}
+
+function proposalStatusValidation(): Request {
+  const col = colIndex("zgloszenia", "status");
+  return {
+    setDataValidation: {
+      range: { sheetId: SHEET_IDS.zgloszenia, startRowIndex: 1, startColumnIndex: col, endColumnIndex: col + 1 },
+      rule: {
+        condition: { type: "ONE_OF_LIST", values: PROPOSAL_STATUSES.map((v) => ({ userEnteredValue: v })) },
+        showCustomUi: true,
+        strict: true,
+      },
+    },
+  };
+}
+
+/** Adds only the _Zgloszenia tab to a spreadsheet set up before proposals existed. Headers are written separately. */
+export function proposalsTabRequests(opts: { index: number; adminEmails: string[]; serviceAccountEmail: string }): Request[] {
+  return [
+    addSheetRequest("zgloszenia", opts.index),
+    protectRequest("zgloszenia", [...opts.adminEmails, opts.serviceAccountEmail]),
+    proposalStatusValidation(),
+  ];
+}
+
 export type SetupOptions = {
   existingSheets: { title: string; sheetId: number }[];
   adminEmails: string[];
@@ -131,20 +183,7 @@ export function buildSetupRequests(opts: SetupOptions): Request[] {
   const requests: Request[] = [];
   const tabs = Object.keys(SHEETS) as (keyof typeof SHEETS)[];
 
-  tabs.forEach((tab, index) => {
-    const columns = tab === "instrukcja" ? 2 : HEADERS[tab].length;
-    requests.push({
-      addSheet: {
-        properties: {
-          sheetId: SHEET_IDS[tab],
-          title: SHEETS[tab],
-          index,
-          hidden: HIDDEN.includes(tab) || undefined,
-          gridProperties: { rowCount: TABLE_ROWS, columnCount: columns, frozenRowCount: tab === "instrukcja" ? 0 : 1 },
-        },
-      },
-    });
-  });
+  tabs.forEach((tab, index) => requests.push(addSheetRequest(tab, index)));
 
   for (const tab of ["firmy", "projekty", "kontakty", "dostep"] as const) requests.push(tableRequest(tab));
 
@@ -181,18 +220,8 @@ export function buildSetupRequests(opts: SetupOptions): Request[] {
     },
   });
 
-  for (const tab of PROTECTED) {
-    requests.push({
-      addProtectedRange: {
-        protectedRange: {
-          range: { sheetId: SHEET_IDS[tab] },
-          description: `${SHEETS[tab]} — edycja tylko dla adminów`,
-          warningOnly: false,
-          editors: { users: [...opts.adminEmails, opts.serviceAccountEmail] },
-        },
-      },
-    });
-  }
+  for (const tab of PROTECTED) requests.push(protectRequest(tab, [...opts.adminEmails, opts.serviceAccountEmail]));
+  requests.push(proposalStatusValidation());
 
   for (const acronym of SEED_PROJECTS) requests.push(filterViewRequest(acronym));
 

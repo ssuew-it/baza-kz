@@ -9,7 +9,7 @@ import { sheetPushStore } from "./store";
 let configured = false;
 
 /** Sends a notification of `kind` to everyone who opted in. Never throws. */
-export async function notify(kind: PushKind, payload: PushPayload, opts: { excludeEmail?: string } = {}) {
+export async function notify(kind: PushKind, payload: PushPayload, opts: { excludeEmail?: string; onlyEmails?: Set<string> } = {}) {
   if (isDemo()) return { sent: 0, removed: 0 };
   try {
     if (!configured) {

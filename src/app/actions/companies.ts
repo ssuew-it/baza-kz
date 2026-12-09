@@ -5,6 +5,7 @@ import { nextId } from "@/lib/domain/ids";
 import { columnOf, toRow } from "@/lib/domain/rows";
 import { companyByRef, companyRef } from "@/lib/domain/queries";
 import { appendLog } from "@/lib/log";
+import { setProposalStatus } from "@/lib/proposals";
 import { afterCompanyCreated } from "@/lib/push/hooks";
 import { appendRow, readTab } from "@/lib/sheets/client";
 import { getSnapshot, invalidateSnapshot } from "@/lib/sheets/snapshot";
@@ -33,6 +34,12 @@ export async function saveCompany(ref: string | null, _prev: FormState, fd: Form
     invalidateSnapshot();
     await appendLog(user.email, "zapis_firmy", `${id} (nowa)`).catch(() => undefined);
     await afterCompanyCreated({ ...v.data, id }, user.email);
+    const proposalId = String(fd.get("proposalId") ?? "");
+    if (/^Z-\d+$/.test(proposalId)) {
+      await setProposalStatus(proposalId, "przyjęte", user.email, `dodana jako ${id}`)
+        .then(() => appendLog(user.email, "zgloszenie_przyjete", `${proposalId} → ${id}`))
+        .catch(() => undefined);
+    }
   } else {
     id = existing.id || nextId("F", s.companies.map((c) => c.id));
     const found = await updateById("firmy", existing.id, { ...v.data, id, ...stamp(user) }, { key: "name", value: existing.name });

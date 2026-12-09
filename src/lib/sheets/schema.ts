@@ -9,6 +9,7 @@ export const SHEETS = {
   dziennik: "_Dziennik",
   push: "_Push",
   ustawienia: "_Ustawienia",
+  zgloszenia: "_Zgloszenia",
 } as const;
 
 export type TabKey = Exclude<keyof typeof SHEETS, "instrukcja">;
@@ -82,6 +83,20 @@ export const HEADERS = {
   ustawienia: cols([
     { key: "key", header: "Klucz" },
     { key: "value", header: "Wartość" },
+  ]),
+  zgloszenia: cols([
+    { key: "id", header: "ID" },
+    { key: "time", header: "Czas" },
+    { key: "author", header: "Zgłaszający" },
+    { key: "company", header: "Firma" },
+    { key: "industry", header: "Branża" },
+    { key: "contactPerson", header: "Osoba kontaktowa" },
+    { key: "contact", header: "Kontakt" },
+    { key: "project", header: "Projekt" },
+    { key: "note", header: "Notatka" },
+    { key: "status", header: "Status" },
+    { key: "reason", header: "Powód" },
+    { key: "reviewedBy", header: "Rozpatrzył" },
   ]),
 } as const satisfies Record<TabKey, readonly Column[]>;
 
@@ -165,6 +180,26 @@ export type PushEntry = {
   subscription: { endpoint: string; keys: { p256dh: string; auth: string } };
   kinds: string[];
   createdAt: string;
+};
+
+export const PROPOSAL_STATUSES = ["nowe", "przyjęte", "odrzucone"] as const;
+export type ProposalStatus = (typeof PROPOSAL_STATUSES)[number];
+
+/** A contact suggested by any member; editors turn it into a company or reject it. Lives outside the snapshot. */
+export type Proposal = {
+  rowNumber: number;
+  id: string;
+  time: string;
+  author: string;
+  company: string;
+  industry: string;
+  contactPerson: string;
+  contact: string;
+  project: string;
+  note: string;
+  status: ProposalStatus;
+  reason: string;
+  reviewedBy: string;
 };
 
 export type Snapshot = {

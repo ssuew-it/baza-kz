@@ -2,16 +2,36 @@ import { Suspense } from "react";
 import { CompanyForm } from "@/components/forms/CompanyForm";
 import { CardSkeleton } from "@/components/Skeletons";
 import { requireEditorPage } from "@/lib/auth/session";
+import { proposalToCompanyValues } from "@/lib/domain/proposals";
 import { companyRef } from "@/lib/domain/queries";
+import { readProposals } from "@/lib/proposals";
 import { getSnapshot } from "@/lib/sheets/snapshot";
 
-async function Guarded() {
+async function Guarded({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireEditorPage();
+  const { zgloszenie } = await searchParams;
   const existing = (await getSnapshot()).companies.map((c) => ({ name: c.name, ref: companyRef(c) }));
-  return <CompanyForm companyRef={null} cancelHref="/baza" existing={existing} />;
+  const proposal =
+    typeof zgloszenie === "string" ? (await readProposals()).find((p) => p.id === zgloszenie && p.status === "nowe") : undefined;
+  return (
+    <>
+      {proposal && (
+        <p className="subhead" style={{ marginTop: -8, marginBottom: 20 }}>
+          Ze zgłoszenia {proposal.id} od {proposal.author}. Sprawdź dane i uzupełnij, czego brakuje.
+        </p>
+      )}
+      <CompanyForm
+        companyRef={null}
+        cancelHref={proposal ? "/zgloszenia" : "/baza"}
+        existing={existing}
+        initial={proposal ? proposalToCompanyValues(proposal) : undefined}
+        proposalId={proposal?.id}
+      />
+    </>
+  );
 }
 
-export default function NewCompanyPage() {
+export default function NewCompanyPage({ searchParams }: PageProps<"/firma/nowa">) {
   return (
     <div className="enter">
       <header className="page-head">
@@ -19,7 +39,7 @@ export default function NewCompanyPage() {
         <h1 className="large-title">Nowa firma</h1>
       </header>
       <Suspense fallback={<CardSkeleton />}>
-        <Guarded />
+        <Guarded searchParams={searchParams} />
       </Suspense>
     </div>
   );

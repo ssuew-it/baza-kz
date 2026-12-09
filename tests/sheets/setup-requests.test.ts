@@ -21,7 +21,7 @@ describe("buildSetupRequests", () => {
     expect(firmy.properties.hidden).toBeFalsy();
   });
 
-  it("adds all eight tabs with fixed sheet ids", () => {
+  it("adds all nine tabs with fixed sheet ids", () => {
     expect(ofType("addSheet").map((r) => r.properties.sheetId).sort()).toEqual(Object.values(SHEET_IDS).sort());
   });
 
@@ -52,7 +52,7 @@ describe("buildSetupRequests", () => {
   it("protects Dostęp so only admins and the service account can edit it", () => {
     const dostep = ofType("addProtectedRange").find((r) => r.protectedRange.range.sheetId === SHEET_IDS.dostep);
     expect(dostep.protectedRange.editors.users).toEqual([...opts.adminEmails, opts.serviceAccountEmail]);
-    expect(ofType("addProtectedRange")).toHaveLength(4);
+    expect(ofType("addProtectedRange")).toHaveLength(5);
   });
 
   it("creates a filter view for each seed project", () => {

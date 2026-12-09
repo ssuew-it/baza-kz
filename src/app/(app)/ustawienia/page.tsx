@@ -57,7 +57,7 @@ async function Settings() {
       <section className="group">
         <h2 className="group-title">Powiadomienia na tym urządzeniu</h2>
         <div className="group-body card">
-          <PushSettings vapidPublicKey={vapid} />
+          <PushSettings vapidPublicKey={vapid} role={user.role} />
         </div>
       </section>
 

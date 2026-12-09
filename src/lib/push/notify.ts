@@ -5,9 +5,13 @@ export type PushPayload = { title: string; body: string; url: string };
 export type PushSender = (subscription: PushEntry["subscription"], payload: string) => Promise<unknown>;
 export type PushStore = { list(): Promise<PushEntry[]>; remove(endpoint: string): Promise<void> };
 
-export function selectRecipients(entries: PushEntry[], kind: PushKind, excludeEmail?: string): PushEntry[] {
+/** `onlyEmails` (lower-case) narrows delivery, e.g. to current editors — roles can change after opting in. */
+export function selectRecipients(entries: PushEntry[], kind: PushKind, excludeEmail?: string, onlyEmails?: Set<string>): PushEntry[] {
   const skip = excludeEmail?.toLowerCase();
-  return entries.filter((e) => e.kinds.includes(kind) && e.email.toLowerCase() !== skip);
+  return entries.filter((e) => {
+    const who = e.email.toLowerCase();
+    return e.kinds.includes(kind) && who !== skip && (!onlyEmails || onlyEmails.has(who));
+  });
 }
 
 /** Sends to every opted-in subscription; drops subscriptions the push service reports as gone. */
@@ -16,9 +20,9 @@ export async function notifyWith(
   store: PushStore,
   kind: PushKind,
   payload: PushPayload,
-  opts: { excludeEmail?: string } = {},
+  opts: { excludeEmail?: string; onlyEmails?: Set<string> } = {},
 ): Promise<{ sent: number; removed: number }> {
-  const recipients = selectRecipients(await store.list(), kind, opts.excludeEmail);
+  const recipients = selectRecipients(await store.list(), kind, opts.excludeEmail, opts.onlyEmails);
   const body = JSON.stringify(payload);
   let sent = 0;
   let removed = 0;

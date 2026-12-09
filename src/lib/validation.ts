@@ -140,3 +140,18 @@ export function validateProject(fd: FormData, s: Snapshot): Validation<ProjectIn
   };
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data };
 }
+
+export type ProposalInput = { company: string; industry: string; contactPerson: string; contact: string; project: string; note: string };
+
+export function validateProposal(fd: FormData): Validation<ProposalInput> {
+  const data: ProposalInput = {
+    company: text(fd, "company", 120),
+    industry: text(fd, "industry", 120),
+    contactPerson: text(fd, "contactPerson", 300),
+    contact: text(fd, "contact", 500),
+    project: text(fd, "project", 40),
+    note: text(fd, "note", 1000),
+  };
+  if (!data.company) return { ok: false, errors: { company: "Podaj nazwę firmy." } };
+  return { ok: true, data };
+}

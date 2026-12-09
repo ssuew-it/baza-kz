@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { currentUser } from "@/lib/auth/session";
 import { isDemo } from "@/lib/demo";
-import { isPushKind } from "@/lib/push/kinds";
+import { pushKindsFor } from "@/lib/push/kinds";
 import { sheetPushStore } from "@/lib/push/store";
 
 const subscriptionSchema = z.object({
@@ -27,7 +27,8 @@ export async function savePushSubscription(raw: unknown, kinds: string[]): Promi
   const owner = await ownerOf(sub.data.endpoint);
   if (owner && owner !== user.email) return { ok: false, message: "To urządzenie jest przypisane do innego konta." };
 
-  const valid = kinds.filter((k): k is string => typeof k === "string" && isPushKind(k));
+  const allowed = new Set<string>(pushKindsFor(user.role).map((p) => p.kind));
+  const valid = kinds.filter((k): k is string => typeof k === "string" && allowed.has(k));
   if (valid.length === 0) {
     if (owner) await sheetPushStore.remove(sub.data.endpoint);
   } else {

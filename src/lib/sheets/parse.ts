@@ -1,11 +1,14 @@
 import {
   HEADERS,
+  PROPOSAL_STATUSES,
   ROLES,
   STATUSES,
   type AccessEntry,
   type Company,
   type Contact,
   type Project,
+  type Proposal,
+  type ProposalStatus,
   type StatusValue,
   type TabKey,
 } from "./schema";
@@ -145,4 +148,24 @@ export function parseSettings(values: string[][]): Record<string, string> {
     if (r.key) settings[r.key] = r.value;
   }
   return settings;
+}
+
+export function parseProposals(values: string[][]): Proposal[] {
+  return parseTable(values, "zgloszenia")
+    .filter((r) => r.company !== "")
+    .map((r) => ({
+      rowNumber: Number(r.__row),
+      id: r.id,
+      time: r.time,
+      author: r.author,
+      company: r.company,
+      industry: r.industry,
+      contactPerson: r.contactPerson,
+      contact: r.contact,
+      project: r.project,
+      note: r.note,
+      status: (PROPOSAL_STATUSES as readonly string[]).includes(r.status.trim()) ? (r.status.trim() as ProposalStatus) : "nowe",
+      reason: r.reason,
+      reviewedBy: r.reviewedBy,
+    }));
 }

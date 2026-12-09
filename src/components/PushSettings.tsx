@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { getPushKinds, savePushSubscription } from "@/app/actions/push";
-import { PUSH_KINDS } from "@/lib/push/kinds";
+import { pushKindsFor } from "@/lib/push/kinds";
+import type { Role } from "@/lib/sheets/schema";
 
 type Support = "checking" | "ok" | "unsupported" | "ios-browser" | "denied";
 
@@ -19,7 +20,7 @@ const isStandalone = () =>
   window.matchMedia("(display-mode: standalone)").matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
-export function PushSettings({ vapidPublicKey }: { vapidPublicKey: string }) {
+export function PushSettings({ vapidPublicKey, role }: { vapidPublicKey: string; role: Role }) {
   const [support, setSupport] = useState<Support>("checking");
   const [enabled, setEnabled] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -97,7 +98,7 @@ export function PushSettings({ vapidPublicKey }: { vapidPublicKey: string }) {
 
   return (
     <>
-      {PUSH_KINDS.map((p) => (
+      {pushKindsFor(role).map((p) => (
         <label key={p.kind} className="switch-row">
           <span>{p.label}</span>
           <input

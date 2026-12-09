@@ -84,11 +84,14 @@ export function CompanyForm({
   initial,
   cancelHref,
   existing,
+  proposalId,
 }: {
   companyRef: string | null;
   initial?: CompanyFormValues;
   cancelHref: string;
   existing: ExistingCompany[];
+  /** Set when an editor accepts a proposal: saving the company marks it accepted. */
+  proposalId?: string;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveCompany.bind(null, companyRef), undefined);
   const e = state?.errors ?? {};
@@ -100,6 +103,7 @@ export function CompanyForm({
   return (
     <form action={action} className="form" noValidate>
       <FormMessage message={state?.message} error />
+      {proposalId && <input type="hidden" name="proposalId" value={proposalId} />}
 
       <Section title="Firma" two>
         <NameField initial={d("name")} original={initial?.name} existing={existing} error={e.name} />
