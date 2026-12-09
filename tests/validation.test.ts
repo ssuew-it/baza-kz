@@ -65,3 +65,15 @@ describe("validateContact", () => {
     expect(validateContact(form({ ...base, cooperationType: "kredyt" }), s).ok).toBe(false);
   });
 });
+
+describe("validateCompany — similar names", () => {
+  it("blocks a probable duplicate unless confirmed as distinct", () => {
+    const r = validateCompany(form({ name: "Orlen Spółka Akcyjna" }), s);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.name).toMatch(/ORLEN S\.A\./);
+    expect(validateCompany(form({ name: "Orlen Spółka Akcyjna", confirmDistinct: "on" }), s).ok).toBe(true);
+  });
+  it("does not flag the company's own name when editing", () => {
+    expect(validateCompany(form({ name: "Orlen SA" }), s, { currentName: "ORLEN S.A." }).ok).toBe(true);
+  });
+});

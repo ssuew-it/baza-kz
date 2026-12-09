@@ -1,6 +1,6 @@
 import type { Snapshot, StatusValue } from "@/lib/sheets/schema";
 import { normName } from "./ids";
-import { activeCompanies, baseCompanies, companyProjects, companyRef, latestStatuses, longTermCompanies } from "./queries";
+import { activeCompanies, baseCompanies, companyProjects, companyRef, doNotCall, latestStatuses, longTermCompanies } from "./queries";
 
 /** The only company data sent to the browser for lists — no contact details. */
 export type CompanyTile = {
@@ -13,6 +13,7 @@ export type CompanyTile = {
   learners: string[];
   statuses: (StatusValue | null)[];
   projects: string[];
+  doNotCall: boolean;
 };
 
 export function toTiles(s: Snapshot, scope: "all" | "base" | "longTerm" = "all"): CompanyTile[] {
@@ -29,6 +30,7 @@ export function toTiles(s: Snapshot, scope: "all" | "base" | "longTerm" = "all")
       learners: c.learners,
       statuses: latestStatuses(s, c, 5),
       projects: companyProjects(s, c),
+      doNotCall: doNotCall(s, c) !== null,
     };
   });
 }

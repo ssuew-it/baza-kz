@@ -14,7 +14,7 @@ export const NAV_ITEMS: NavItem[] = [
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   if (href === "/baza") {
-    return ["/baza", "/firma", "/kontakt", "/projekty"].some((p) => pathname.startsWith(p));
+    return ["/baza", "/firma", "/kontakt", "/projekt", "/zgloszenia"].some((p) => pathname.startsWith(p));
   }
   return pathname.startsWith(href);
 }

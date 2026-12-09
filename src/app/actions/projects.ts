@@ -7,14 +7,14 @@ import { appendRow, batchUpdate, readTab } from "@/lib/sheets/client";
 import { filterViewRequest } from "@/lib/sheets/setup-requests";
 import { getSnapshot, invalidateSnapshot } from "@/lib/sheets/snapshot";
 import { validateProject } from "@/lib/validation";
-import { editorOrError, updateById, type FormState } from "@/lib/writes";
+import { editorOrError, updateById, formValues, type FormState } from "@/lib/writes";
 
 export async function createProject(_prev: FormState, fd: FormData): Promise<FormState> {
   const guard = await editorOrError();
   if ("error" in guard) return guard.error;
 
   const v = validateProject(fd, await getSnapshot());
-  if (!v.ok) return { errors: v.errors };
+  if (!v.ok) return { errors: v.errors, values: formValues(fd) };
 
   const sheet = await readTab("projekty");
   await appendRow("projekty", toRow("projekty", { ...v.data, archived: false }, sheet[0] ?? []));

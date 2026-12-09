@@ -1440,3 +1440,105 @@ a.link:hover {
     display: none;
   }
 }
+
+/* ── Do not call ───────────────────────────────────────────────── */
+.tile-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.dnc-chip {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--danger-tint);
+  color: var(--danger);
+}
+.dnc-chip svg {
+  width: 16px;
+  height: 16px;
+}
+.banner-dnc {
+  background: var(--danger);
+  color: #fff;
+  box-shadow: 0 14px 34px -18px var(--danger);
+}
+.banner-dnc .footnote {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ── Duplicate hint ────────────────────────────────────────────── */
+.similar {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--warning-tint);
+  font-size: 0.875rem;
+}
+.similar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.similar a {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--glass-solid);
+  color: var(--accent);
+  font-weight: 600;
+}
+a.project-tag:hover {
+  background: var(--accent-tint-strong);
+}
+
+/* ── Project page ──────────────────────────────────────────────── */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.stat {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+}
+.stat strong {
+  font: 700 1.75rem/1.1 var(--font-rounded);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.stat span {
+  font-size: 0.8125rem;
+  color: var(--label-2);
+}
+.status-dot-lg {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.link-row,
+.link-row-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: background-color 200ms;
+}
+.link-row:hover {
+  background: var(--fill);
+}
+.link-row .logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+}
+.link-row .logo-initials {
+  font-size: 0.9375rem;
+}

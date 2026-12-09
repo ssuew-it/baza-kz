@@ -6,7 +6,14 @@ import { readTab, tabRange, updateCells } from "@/lib/sheets/client";
 import type { TabKey } from "@/lib/sheets/schema";
 import type { Errors } from "@/lib/validation";
 
-export type FormState = { errors?: Errors; message?: string } | undefined;
+export type FormState = { errors?: Errors; message?: string; values?: Record<string, string> } | undefined;
+
+/** Echo of what the user typed, so a form re-filled after a validation error loses nothing. */
+export function formValues(fd: FormData): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of fd.entries()) if (typeof v === "string" && !k.startsWith("$")) out[k] = v.slice(0, 5000);
+  return out;
+}
 
 export const GOOGLE_DOWN = "Arkusz Google chwilowo nie odpowiada. Odczekaj chwilę i spróbuj ponownie.";
 

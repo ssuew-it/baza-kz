@@ -10,15 +10,16 @@ export function ProjectForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(createProject, undefined);
   const e = state?.errors ?? {};
   const ok = state?.message?.startsWith("Dodano");
+  const d = (k: string) => state?.values?.[k];
   return (
     <form action={action} className="form" noValidate>
       <FormMessage message={state?.message} error={!ok} />
       <Section title="Nowy projekt" footer="Nowy projekt od razu pojawia się na liście w formularzu kontaktu i dostaje widok filtra w arkuszu." two>
-        <TextField name="acronym" label="Akronim" placeholder="np. ME27" error={e.acronym} required />
-        <TextField name="fullName" label="Pełna nazwa" placeholder="np. Mikołajki Ekonomiczne" />
-        <TextField name="academicYear" label="Rok akademicki" placeholder="2026/27" />
-        <TextField name="term" label="Termin" placeholder="np. grudzień 2026" />
-        <TextField name="coordinator" label="Koordynator" className="span-2" />
+        <TextField defaultValue={d("acronym")} name="acronym" label="Akronim" placeholder="np. ME27" error={e.acronym} required />
+        <TextField defaultValue={d("fullName")} name="fullName" label="Pełna nazwa" placeholder="np. Mikołajki Ekonomiczne" />
+        <TextField defaultValue={d("academicYear")} name="academicYear" label="Rok akademicki" placeholder="2026/27" />
+        <TextField defaultValue={d("term")} name="term" label="Termin" placeholder="np. grudzień 2026" />
+        <TextField defaultValue={d("coordinator")} name="coordinator" label="Koordynator" className="span-2" />
       </Section>
       <div className="actions">
         <button type="submit" className="btn btn-filled" disabled={pending}>

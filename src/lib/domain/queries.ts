@@ -123,3 +123,46 @@ export function duplicateIds(s: Snapshot): DuplicateId[] {
   scan("Kontakty", s.contacts);
   return result;
 }
+
+const DO_NOT_CALL: StatusValue = "BARDZO nie zainteresowany";
+
+/** The most recent contact in which the company asked not to be called again, if any. */
+export function doNotCall(s: Snapshot, company: Company): Contact | null {
+  return companyHistory(s, company).find((c) => c.status === DO_NOT_CALL) ?? null;
+}
+
+export const STATUS_ORDER: (StatusValue | null)[] = [
+  "Udana współpraca",
+  "Zainteresowany – nie na teraz",
+  "Brak odpowiedzi",
+  "Nie jest zainteresowany",
+  "BARDZO nie zainteresowany",
+  null,
+];
+
+export type ProjectSummary = {
+  project: Snapshot["projects"][number];
+  total: number;
+  groups: { status: StatusValue | null; items: { company: Company; contact: Contact }[] }[];
+};
+
+/** Companies contacted for a project, each by its latest contact in that project, grouped by status. */
+export function projectSummary(s: Snapshot, acronym: string): ProjectSummary | null {
+  const project = s.projects.find((p) => normName(p.acronym) === normName(acronym));
+  if (!project) return null;
+  const latest = new Map<string, { company: Company; contact: Contact }>();
+  for (const contact of s.contacts) {
+    if (normName(contact.project) !== normName(project.acronym)) continue;
+    const company = companyByName(s, contact.company);
+    if (!company || company.archived) continue;
+    const key = normName(company.name);
+    const prev = latest.get(key);
+    if (!prev || (contact.date || "") > (prev.contact.date || "")) latest.set(key, { company, contact });
+  }
+  const items = [...latest.values()];
+  const groups = STATUS_ORDER.map((status) => ({
+    status,
+    items: items.filter((i) => i.contact.status === status).sort((a, b) => a.company.name.localeCompare(b.company.name, "pl")),
+  })).filter((g) => g.items.length > 0);
+  return { project, total: items.length, groups };
+}

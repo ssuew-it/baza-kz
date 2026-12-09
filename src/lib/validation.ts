@@ -1,4 +1,5 @@
 import { normName } from "@/lib/domain/ids";
+import { findSimilar } from "@/lib/domain/similar";
 import { COOPERATION_TYPES, STATUSES, type Snapshot } from "@/lib/sheets/schema";
 
 export type Errors = Record<string, string>;
@@ -39,6 +40,11 @@ export function validateCompany(fd: FormData, s: Snapshot, opts: { currentName?:
     s.companies.some((c) => normName(c.name) === normName(name))
   ) {
     errors.name = "Firma o tej nazwie już jest w bazie.";
+  } else if (fd.get("confirmDistinct") !== "on") {
+    const similar = findSimilar(s.companies, name, { excludeName: opts.currentName });
+    if (similar.length > 0) {
+      errors.name = `Podobna firma jest już w bazie: ${similar.map((c) => c.name).join(", ")}. Jeśli to inna firma, zaznacz potwierdzenie poniżej.`;
+    }
   }
   const email = text(fd, "email", 200);
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "To nie wygląda na adres e-mail.";

@@ -15,18 +15,18 @@ async function Base() {
   const footerMail = s.settings.mail_stopka;
   return (
     <>
-      {roleAtLeast(user.role, "edytor") && (
-        <div className="actions" style={{ marginBottom: 18 }}>
+      <div className="actions" style={{ marginBottom: 18 }}>
+        {roleAtLeast(user.role, "edytor") && (
           <Link href="/firma/nowa" className="btn btn-filled btn-sm">
             <Plus aria-hidden="true" />
             Dodaj firmę
           </Link>
-          <Link href="/projekty" className="btn btn-glass btn-sm">
-            <FolderKanban aria-hidden="true" />
-            Projekty
-          </Link>
-        </div>
-      )}
+        )}
+        <Link href="/projekty" className="btn btn-glass btn-sm">
+          <FolderKanban aria-hidden="true" />
+          Projekty
+        </Link>
+      </div>
       {user.role === "admin" && <OrphanWarning snapshot={s} />}
       <SearchableTiles tiles={toTiles(s, "base")} />
       <p className="page-foot footnote">

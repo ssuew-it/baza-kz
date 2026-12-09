@@ -9,7 +9,7 @@ import { appendRow, readTab, updateCells } from "@/lib/sheets/client";
 import { parseContacts } from "@/lib/sheets/parse";
 import { getSnapshot, invalidateSnapshot } from "@/lib/sheets/snapshot";
 import { validateContact } from "@/lib/validation";
-import { editorOrError, stamp, type FormState } from "@/lib/writes";
+import { editorOrError, stamp, formValues, type FormState } from "@/lib/writes";
 
 export async function saveContact(ref: string | null, _prev: FormState, fd: FormData): Promise<FormState> {
   if (ref !== null && typeof ref !== "string") return { message: "Nieprawidłowe żądanie." };
@@ -23,7 +23,7 @@ export async function saveContact(ref: string | null, _prev: FormState, fd: Form
   }
 
   const v = validateContact(fd, s);
-  if (!v.ok) return { errors: v.errors };
+  if (!v.ok) return { errors: v.errors, values: formValues(fd) };
 
   if (ref === null) {
     const sheet = await readTab("kontakty");

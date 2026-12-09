@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Archive, ChevronLeft, FolderOpen, Globe, Pencil, Plus } from "lucide-react";
+import { Archive, ChevronLeft, FolderOpen, Globe, Pencil, PhoneOff, Plus } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 import { ArchiveToggle } from "@/components/ArchiveToggle";
 import { CompanyLogo } from "@/components/CompanyLogo";
@@ -11,7 +11,8 @@ import { CardSkeleton } from "@/components/Skeletons";
 import { roleAtLeast } from "@/lib/auth/domain";
 import { requireUser } from "@/lib/auth/session";
 import { toPublicCompany, toPublicContact } from "@/lib/domain/public";
-import { companyByRef, companyHistory, companyRef, contactRef } from "@/lib/domain/queries";
+import { companyByRef, companyHistory, companyRef, contactRef, doNotCall } from "@/lib/domain/queries";
+import { formatDate } from "@/components/HistoryItem";
 import { getSnapshot } from "@/lib/sheets/snapshot";
 import { safeUrl } from "@/lib/url";
 
@@ -43,6 +44,7 @@ async function CompanyCard({ params }: { params: Promise<{ ref: string }> }) {
   const logoUrl = company.logo ? `/api/logo/${encodeURIComponent(cref)}` : null;
   const website = safeUrl(company.website);
   const mediapack = safeUrl(company.mediapack);
+  const dnc = doNotCall(s, found);
   const showLongTerm = company.longTerm && (company.caretaker || company.learners.length > 0 || company.brandGuidelines);
 
   return (
@@ -59,6 +61,18 @@ async function CompanyCard({ params }: { params: Promise<{ ref: string }> }) {
             <strong>Firma jest w archiwum.</strong> Nie widać jej w bazie; widzą ją tylko edytorzy.
             <div style={{ marginTop: 10 }}>
               <ArchiveToggle companyRef={cref} archived />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {dnc && (
+        <div className="banner banner-dnc" role="alert">
+          <PhoneOff aria-hidden="true" />
+          <div>
+            <strong>Nie dzwonić.</strong> Firma prosiła, żeby się z nią więcej nie kontaktować.
+            <div className="footnote" style={{ marginTop: 4 }}>
+              {[dnc.project, dnc.date && formatDate(dnc.date), dnc.contactedBy && `kontaktował(a): ${dnc.contactedBy}`].filter(Boolean).join(" · ")}
             </div>
           </div>
         </div>

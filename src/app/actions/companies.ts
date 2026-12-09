@@ -9,7 +9,7 @@ import { afterCompanyCreated } from "@/lib/push/hooks";
 import { appendRow, readTab } from "@/lib/sheets/client";
 import { getSnapshot, invalidateSnapshot } from "@/lib/sheets/snapshot";
 import { validateCompany } from "@/lib/validation";
-import { editorOrError, renameInColumn, stamp, updateById, type FormState } from "@/lib/writes";
+import { editorOrError, renameInColumn, stamp, updateById, formValues, type FormState } from "@/lib/writes";
 
 export async function saveCompany(ref: string | null, _prev: FormState, fd: FormData): Promise<FormState> {
   if (ref !== null && typeof ref !== "string") return { message: "Nieprawidłowe żądanie." };
@@ -22,7 +22,7 @@ export async function saveCompany(ref: string | null, _prev: FormState, fd: Form
   if (ref && !existing) return { message: "Tej firmy nie ma już w bazie. Odśwież stronę." };
 
   const v = validateCompany(fd, s, { currentName: existing?.name });
-  if (!v.ok) return { errors: v.errors };
+  if (!v.ok) return { errors: v.errors, values: formValues(fd) };
 
   let id: string;
   if (!existing) {

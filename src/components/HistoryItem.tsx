@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import type { PublicContact } from "@/lib/domain/public";
 import { StatusBadge, statusColor } from "./Status";
@@ -36,7 +37,13 @@ export function HistoryItem({
     <details className="disclosure" open={open} style={{ ["--status" as string]: statusColor(contact.status) }}>
       <summary>
         <span className="status-rail" aria-hidden="true" />
-        <span className="project-tag">{contact.project || "bez projektu"}</span>
+        {contact.project ? (
+          <Link className="project-tag" href={`/projekt/${encodeURIComponent(contact.project)}`} title={`Wszystkie firmy z projektu ${contact.project}`}>
+            {contact.project}
+          </Link>
+        ) : (
+          <span className="project-tag">bez projektu</span>
+        )}
         {contact.date && <span className="disclosure-date">{formatDate(contact.date)}</span>}
         <StatusBadge status={contact.status} raw={contact.statusRaw} />
       </summary>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { SearchX, Search } from "lucide-react";
+import { PhoneOff, SearchX, Search } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { filterTiles, type CompanyTile } from "@/lib/domain/tiles";
 import { CompanyLogo } from "./CompanyLogo";
@@ -10,7 +10,15 @@ import { StatusDots } from "./Status";
 export function Tile({ tile, showPeople }: { tile: CompanyTile; showPeople?: boolean }) {
   return (
     <Link href={`/firma/${encodeURIComponent(tile.ref)}`} className="tile card" data-tilt="">
-      <CompanyLogo name={tile.name} src={tile.logoUrl} />
+      <div className="tile-top">
+        <CompanyLogo name={tile.name} src={tile.logoUrl} />
+        {tile.doNotCall && (
+          <span className="dnc-chip" title="Prosili, żeby nie dzwonić">
+            <PhoneOff aria-hidden="true" />
+            <span className="sr-only">Nie dzwonić</span>
+          </span>
+        )}
+      </div>
       <div>
         <div className="tile-name">{tile.name}</div>
         {tile.industry && <div className="tile-meta">{tile.industry}</div>}

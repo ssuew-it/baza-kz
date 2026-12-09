@@ -12,7 +12,8 @@ import { getSnapshot } from "@/lib/sheets/snapshot";
 async function EditCompany({ params }: { params: Promise<{ ref: string }> }) {
   const user = await requireEditorPage();
   const { ref } = await params;
-  const company = companyByRef(await getSnapshot(), decodeURIComponent(ref));
+  const snapshot = await getSnapshot();
+  const company = companyByRef(snapshot, decodeURIComponent(ref));
   if (!company) notFound();
   const cref = companyRef(company);
   // The form is prefilled with contact details, so opening it counts as a reveal.
@@ -27,6 +28,7 @@ async function EditCompany({ params }: { params: Promise<{ ref: string }> }) {
       <CompanyForm
         companyRef={cref}
         cancelHref={`/firma/${encodeURIComponent(cref)}`}
+        existing={snapshot.companies.map((c) => ({ name: c.name, ref: companyRef(c) }))}
         initial={{
           name: company.name,
           industry: company.industry,

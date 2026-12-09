@@ -37,21 +37,22 @@ export function ContactForm({
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveContact.bind(null, contactId), undefined);
   const e = state?.errors ?? {};
+  const d = (k: keyof ContactFormValues) => (state?.values ? (state.values[k] ?? "") : initial[k]);
 
   return (
     <form action={action} className="form" noValidate>
       <FormMessage message={state?.message} error />
 
       <Section title="Kontakt" two>
-        <SelectField name="company" label="Firma" options={companies} defaultValue={initial.company} error={e.company} required />
-        <SelectField name="project" label="Projekt" options={projects} defaultValue={initial.project} error={e.project} required />
-        <TextField name="date" label="Data kontaktu" type="date" defaultValue={initial.date} error={e.date} />
-        <TextField name="contactedBy" label="Kto kontaktował" defaultValue={initial.contactedBy} autoComplete="name" />
+        <SelectField name="company" label="Firma" options={companies} defaultValue={d("company")} error={e.company} required />
+        <SelectField name="project" label="Projekt" options={projects} defaultValue={d("project")} error={e.project} required />
+        <TextField name="date" label="Data kontaktu" type="date" defaultValue={d("date")} error={e.date} />
+        <TextField name="contactedBy" label="Kto kontaktował" defaultValue={d("contactedBy")} autoComplete="name" />
         <SelectField
           name="status"
           label="Status"
           options={STATUSES.map((s) => s.value)}
-          defaultValue={initial.status}
+          defaultValue={d("status")}
           error={e.status}
           className="span-2"
         />
@@ -62,18 +63,18 @@ export function ContactForm({
           name="cooperationType"
           label="Rodzaj współpracy"
           options={COOPERATION_TYPES}
-          defaultValue={initial.cooperationType}
+          defaultValue={d("cooperationType")}
           error={e.cooperationType}
         />
-        <TextField name="value" label="Wartość współpracy" defaultValue={initial.value} placeholder="np. 5000 zł albo 200 kaw" />
-        <TextArea name="benefits" label="Świadczenia" defaultValue={initial.benefits} className="span-2" />
-        <TextArea name="interests" label="Co ich interesuje" defaultValue={initial.interests} className="span-2" />
+        <TextField name="value" label="Wartość współpracy" defaultValue={d("value")} placeholder="np. 5000 zł albo 200 kaw" />
+        <TextArea name="benefits" label="Świadczenia" defaultValue={d("benefits")} className="span-2" />
+        <TextArea name="interests" label="Co ich interesuje" defaultValue={d("interests")} className="span-2" />
       </Section>
 
       <Section title="Notatki" footer="„Kontakt użyty” jest widoczny tylko po kliknięciu „Pokaż kontakt”.">
-        <TextField name="usedContact" label="Kontakt użyty" defaultValue={initial.usedContact} hint="Który mail lub telefon zadziałał." />
-        <TextArea name="concerns" label="Wątpliwości" defaultValue={initial.concerns} />
-        <TextArea name="afterNotes" label="Informacja po współpracy" defaultValue={initial.afterNotes} />
+        <TextField name="usedContact" label="Kontakt użyty" defaultValue={d("usedContact")} hint="Który mail lub telefon zadziałał." />
+        <TextArea name="concerns" label="Wątpliwości" defaultValue={d("concerns")} />
+        <TextArea name="afterNotes" label="Informacja po współpracy" defaultValue={d("afterNotes")} />
       </Section>
 
       <div className="sticky-actions glass">
