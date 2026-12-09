@@ -1,6 +1,8 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
+import { DEMO_USER, isDemo } from "@/lib/demo";
 import { auth } from "@/auth";
 import { env } from "@/lib/env";
 import { getSnapshot } from "@/lib/sheets/snapshot";
@@ -11,6 +13,10 @@ export type SessionUser = { email: string; name: string; image?: string; role: R
 
 /** Current user or null. Role is read from the sheet on every request (revocation within ~60 s). */
 export const currentUser = cache(async (): Promise<SessionUser | null> => {
+  if (isDemo()) {
+    await connection();
+    return { ...DEMO_USER };
+  }
   const session = await auth();
   const email = session?.user?.email?.toLowerCase();
   if (!email || !isAllowedEmail(email, true, env.ALLOWED_DOMAIN)) return null;

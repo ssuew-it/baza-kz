@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag, updateTag } from "next/cache";
+import { DEMO_SNAPSHOT, isDemo } from "@/lib/demo";
 import { batchRead, tabRange } from "./client";
 import { parseAccess, parseCompanies, parseContacts, parseProjects, parseSettings } from "./parse";
 import type { Snapshot } from "./schema";
@@ -13,6 +14,7 @@ export const SHEET_TAG = "sheet";
  */
 export async function getSnapshot(): Promise<Snapshot> {
   "use cache";
+  if (isDemo()) return DEMO_SNAPSHOT;
   cacheTag(SHEET_TAG);
   cacheLife({ stale: 30, revalidate: 60, expire: 3600 });
 
