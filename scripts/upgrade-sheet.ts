@@ -1,6 +1,6 @@
 /**
  * Brings a spreadsheet created before round 3 up to date. Safe to re-run: every step checks first.
- *  1. Adds the „Osoby” tab (table, Firma picked from the list).
+ *  1. Adds the „Osoby” tab (plain, bold header).
  *  2. Moves each company's „Osoba kontaktowa” (with the Mail/Telefon typed next to it) into „Osoby”,
  *     then removes the „Osoba kontaktowa” column from „Firmy”.
  *  3. Adds the „Samorząd” pseudo-project to „Projekty”.
@@ -12,7 +12,7 @@ import { JWT } from "google-auth-library";
 import { parseEnv } from "../src/lib/env";
 import { toRow } from "../src/lib/domain/rows";
 import { GENERAL_PROJECT, HEADERS, SHEETS } from "../src/lib/sheets/schema";
-import { addSheetRequest, rangeValidation, SHEET_IDS, tableRequest } from "../src/lib/sheets/setup-requests";
+import { addSheetRequest, SHEET_IDS } from "../src/lib/sheets/setup-requests";
 
 async function main() {
   if (existsSync(".env.local")) process.loadEnvFile(".env.local");
@@ -27,6 +27,7 @@ async function main() {
   const tabOf = (title: string) => tabs.find((t) => t.title === title);
 
   // 1. Osoby tab
+  // Plain tab, no Sheets „table”: values.append writes after a table's last (empty) row, i.e. below row 500.
   if (!tabOf(SHEETS.osoby)) {
     const after = tabOf(SHEETS.kontakty)?.index ?? tabs.length - 1;
     await api.spreadsheets.batchUpdate({ spreadsheetId, requestBody: { requests: [addSheetRequest("osoby", after + 1)] } });
@@ -38,7 +39,17 @@ async function main() {
     });
     await api.spreadsheets.batchUpdate({
       spreadsheetId,
-      requestBody: { requests: [tableRequest("osoby"), rangeValidation("osoby", "company", "=Firmy!$B$2:$B")] },
+      requestBody: {
+        requests: [
+          {
+            repeatCell: {
+              range: { sheetId: SHEET_IDS.osoby, startRowIndex: 0, endRowIndex: 1 },
+              cell: { userEnteredFormat: { textFormat: { bold: true } } },
+              fields: "userEnteredFormat.textFormat.bold",
+            },
+          },
+        ],
+      },
     });
     console.log("1/3 Dodano zakładkę Osoby.");
   } else console.log("1/3 Zakładka Osoby już jest.");

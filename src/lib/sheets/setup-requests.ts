@@ -188,7 +188,6 @@ export function buildSetupRequests(opts: SetupOptions): Request[] {
   tabs.forEach((tab, index) => requests.push(addSheetRequest(tab, index)));
 
   for (const tab of ["firmy", "projekty", "kontakty", "osoby", "dostep"] as const) requests.push(tableRequest(tab));
-  requests.push(rangeValidation("osoby", "company", "=Firmy!$B$2:$B"));
 
   requests.push(rangeValidation("kontakty", "company", "=Firmy!$B$2:$B"));
   requests.push(rangeValidation("kontakty", "project", "=Projekty!$A$2:$A"));
