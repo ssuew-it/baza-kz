@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "setup-sheet": "tsx scripts/setup-sheet.ts",
-    "add-proposals-tab": "tsx scripts/add-proposals-tab.ts"
+    "add-proposals-tab": "tsx scripts/add-proposals-tab.ts",
+    "update-instructions": "tsx scripts/update-instructions.ts"
   },
   "dependencies": {
     "@googleapis/drive": "^27.1.0",

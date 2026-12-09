@@ -115,7 +115,7 @@ async function Log({ searchParams }: { searchParams: Promise<Record<string, stri
             ))}
           </div>
         )}
-        <p className="group-foot">Dziennik jest w zakładce _Dziennik arkusza. Tylko admini widzą tę stronę.</p>
+        <p className="group-foot">Pełny dziennik leży w ukrytej zakładce _Dziennik. Tę stronę widzą tylko admini.</p>
       </section>
     </div>
   );

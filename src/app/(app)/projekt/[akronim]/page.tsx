@@ -12,9 +12,9 @@ import { getSnapshot } from "@/lib/sheets/snapshot";
 
 const GROUP_LABEL: Record<string, string> = {
   "Udana współpraca": "Udane współprace",
-  "Zainteresowany – nie na teraz": "Zainteresowani — nie na teraz",
+  "Zainteresowany – nie na teraz": "Zainteresowani, ale nie teraz",
   "Brak odpowiedzi": "Brak odpowiedzi",
-  "Nie jest zainteresowany": "Niezainteresowani",
+  "Nie jest zainteresowany": "Odmówili",
   "BARDZO nie zainteresowany": "Nie dzwonić",
   null: "Bez statusu",
 };

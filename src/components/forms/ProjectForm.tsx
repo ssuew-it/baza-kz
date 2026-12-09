@@ -14,7 +14,7 @@ export function ProjectForm() {
   return (
     <form action={action} className="form" noValidate>
       <FormMessage message={state?.message} error={!ok} />
-      <Section title="Nowy projekt" footer="Nowy projekt od razu pojawia się na liście w formularzu kontaktu i dostaje widok filtra w arkuszu." two>
+      <Section title="Nowy projekt" footer="Projekt od razu pojawi się na liście w formularzu kontaktu, a w arkuszu dostanie własny widok filtra." two>
         <TextField defaultValue={d("acronym")} name="acronym" label="Akronim" placeholder="np. ME27" error={e.acronym} required />
         <TextField defaultValue={d("fullName")} name="fullName" label="Pełna nazwa" placeholder="np. Mikołajki Ekonomiczne" />
         <TextField defaultValue={d("academicYear")} name="academicYear" label="Rok akademicki" placeholder="2026/27" />

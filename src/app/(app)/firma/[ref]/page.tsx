@@ -58,7 +58,7 @@ async function CompanyCard({ params }: { params: Promise<{ ref: string }> }) {
         <div className="banner banner-info" role="status">
           <Archive aria-hidden="true" />
           <div>
-            <strong>Firma jest w archiwum.</strong> Nie widać jej w bazie; widzą ją tylko edytorzy.
+            <strong>Firma jest w archiwum.</strong> Nie ma jej w bazie, widzą ją tylko edytorzy.
             <div style={{ marginTop: 10 }}>
               <ArchiveToggle companyRef={cref} archived />
             </div>
@@ -138,7 +138,7 @@ async function CompanyCard({ params }: { params: Promise<{ ref: string }> }) {
                 </div>
               )}
             </div>
-            {hasContactData && <p className="group-foot">Odsłonięcie kontaktu jest zapisywane w dzienniku.</p>}
+            {hasContactData && <p className="group-foot">Każde odsłonięcie kontaktu trafia do dziennika.</p>}
           </section>
 
           {showLongTerm && (

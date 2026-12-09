@@ -19,7 +19,7 @@ export const GOOGLE_DOWN = "Arkusz Google chwilowo nie odpowiada. Odczekaj chwil
 
 /** Resolves the editor or returns a form error (never throws to the client). */
 export async function editorOrError(): Promise<{ user: SessionUser } | { error: FormState }> {
-  if (isDemo()) return { error: { message: "Tryb demo — zapis do arkusza jest wyłączony." } };
+  if (isDemo()) return { error: { message: "W trybie demo nic nie zapisuje się w arkuszu." } };
   try {
     return { user: await requireRole("edytor") };
   } catch (error) {

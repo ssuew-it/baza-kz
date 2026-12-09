@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     description: "Partnerzy i historia kontaktów Samorządu Studentów UEW",
     locale: "pl_PL",
     type: "website",
-    images: [{ url: "/og/baza-kz.jpg", width: 1200, height: 630, alt: "Baza KZ — Kontakty zewnętrzne Samorządu Studentów UEW" }],
+    images: [{ url: "/og/baza-kz.jpg", width: 1200, height: 630, alt: "Logo Bazy KZ, kontaktów zewnętrznych Samorządu Studentów UEW" }],
   },
   twitter: { card: "summary_large_image", images: ["/og/baza-kz.jpg"] },
 };

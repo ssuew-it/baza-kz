@@ -1605,3 +1605,205 @@ a.project-tag:hover {
     background: var(--glass-solid);
   }
 }
+
+/* ── Proposal form ─────────────────────────────────────────────── */
+.proposal-page {
+  display: grid;
+  gap: 24px;
+  max-width: 640px;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  counter-increment: step;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--label-2);
+}
+.steps li::before {
+  content: counter(step);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-tint-strong);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+.proposal-form {
+  display: grid;
+  gap: 22px;
+  padding: 22px 20px 20px;
+}
+.pf-field,
+.pf-private {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.pf-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--label);
+}
+.pf-label svg {
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
+}
+.pf-optional {
+  font-weight: 400;
+  font-size: 0.8125rem;
+  color: var(--label-3);
+}
+.pf-help {
+  margin: -2px 0 2px;
+  font-size: 0.8125rem;
+  color: var(--label-2);
+}
+.pf-private {
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--accent-tint);
+}
+.pf-private .pf-input {
+  background: var(--glass-solid);
+}
+.pf-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.pf-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--fill);
+  color: var(--label);
+  font: 400 1.0625rem/1.4 var(--font-text);
+  letter-spacing: -0.012em;
+  transition: box-shadow 200ms var(--ease), background-color 200ms;
+}
+textarea.pf-input {
+  resize: vertical;
+  min-height: 84px;
+}
+.pf-input-lg {
+  min-height: 52px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.pf-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-tint-strong);
+}
+.pf-input[aria-invalid] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 60%, transparent);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  position: relative;
+}
+.chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: background-color 160ms, color 160ms, transform 120ms var(--ease);
+}
+.chip input:checked + span {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.chip input:focus-visible + span {
+  box-shadow: 0 0 0 3px var(--accent-tint-strong);
+}
+.chip input:active + span {
+  transform: scale(0.96);
+}
+.sent {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 32px 20px 24px;
+  text-align: center;
+}
+.sent-icon {
+  width: 44px;
+  height: 44px;
+  color: #2fa84f;
+}
+.sent .subhead {
+  margin: 0 0 10px;
+  max-width: 40ch;
+}
+.pill {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.pill-wait {
+  background: var(--fill);
+  color: var(--label-2);
+}
+.pill-ok {
+  background: rgba(47, 168, 79, 0.14);
+  color: #23843c;
+}
+.pill-no {
+  background: var(--danger-tint);
+  color: var(--danger);
+}
+@media (prefers-color-scheme: dark) {
+  .pill-ok {
+    color: #5fd17c;
+  }
+}
+@media (max-width: 560px) {
+  .pf-two {
+    grid-template-columns: 1fr;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+  }
+}

@@ -20,7 +20,7 @@ async function ownerOf(endpoint: string): Promise<string | null> {
 export async function savePushSubscription(raw: unknown, kinds: string[]): Promise<{ ok: boolean; message?: string }> {
   const user = await currentUser();
   if (!user) return { ok: false, message: "Zaloguj się ponownie." };
-  if (isDemo()) return { ok: false, message: "Tryb demo — powiadomienia są wyłączone." };
+  if (isDemo()) return { ok: false, message: "W trybie demo powiadomienia nie działają." };
   const sub = subscriptionSchema.safeParse(raw);
   if (!sub.success || !Array.isArray(kinds)) return { ok: false, message: "Przeglądarka zwróciła nieprawidłową subskrypcję." };
 

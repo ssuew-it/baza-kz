@@ -20,7 +20,7 @@ export function OrphanWarning({ snapshot, contactIds }: { snapshot: Snapshot; co
           ))}
           {dups.slice(0, 8).map((d) => (
             <li key={`${d.tab}${d.id}`}>
-              ID {d.id} powtarza się w zakładce {d.tab} (wiersze {d.rows.join(", ")}) — nadaj kopii nowe ID albo wyczyść je.
+              ID {d.id} powtarza się w zakładce {d.tab} (wiersze {d.rows.join(", ")}). Nadaj kopii nowe ID albo wyczyść pole.
             </li>
           ))}
         </ul>

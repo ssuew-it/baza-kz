@@ -51,7 +51,7 @@ async function EditCompany({ params }: { params: Promise<{ ref: string }> }) {
         <div className="card" style={{ borderRadius: 16, padding: 16 }}>
           <p className="footnote" style={{ margin: "0 0 12px" }}>
             {company.archived
-              ? "Firma jest w archiwum — przywróć ją, żeby znów była widoczna w bazie."
+              ? "Firma jest w archiwum. Przywróć ją, jeśli ma znów być widoczna w bazie."
               : "Firma zniknie z bazy, ale jej dane i historia zostaną w arkuszu. Możesz ją później przywrócić."}
           </p>
           <ArchiveToggle companyRef={cref} archived={company.archived} />

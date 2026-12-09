@@ -14,7 +14,7 @@ import { editorOrError, formValues, GOOGLE_DOWN, type FormState } from "@/lib/wr
 export async function submitProposal(_prev: FormState, fd: FormData): Promise<FormState> {
   const user = await currentUser();
   if (!user) return { message: "Zaloguj się ponownie." };
-  if (isDemo()) return { message: "Tryb demo — zapis do arkusza jest wyłączony.", values: formValues(fd) };
+  if (isDemo()) return { message: "W trybie demo nic nie zapisuje się w arkuszu.", values: formValues(fd) };
   const v = validateProposal(fd);
   if (!v.ok) return { errors: v.errors, values: formValues(fd) };
 
@@ -36,7 +36,7 @@ export async function rejectProposal(id: string, _prev: FormState, fd: FormData)
   const guard = await editorOrError();
   if ("error" in guard) return guard.error;
   const reason = String(fd.get("reason") ?? "").trim().slice(0, 300);
-  if (!reason) return { errors: { reason: "Napisz krótko dlaczego — zgłaszający to zobaczy." } };
+  if (!reason) return { errors: { reason: "Napisz krótko dlaczego. Zgłaszający zobaczy ten powód." } };
 
   const proposal = (await readProposals()).find((p) => p.id === id);
   if (!proposal || proposal.status !== "nowe") return { message: "To zgłoszenie zostało już rozpatrzone. Odśwież stronę." };

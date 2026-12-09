@@ -9,9 +9,9 @@ import { env } from "@/lib/env";
 import { isDemo } from "@/lib/demo";
 
 const ROLE = {
-  przegladajacy: { name: "Przeglądający", text: "Przeglądasz bazę. Dane kontaktowe odsłaniasz przyciskiem „Pokaż kontakt” — z dziennym limitem." },
-  edytor: { name: "Edytor", text: "Dodajesz i edytujesz firmy, kontakty i projekty." },
-  admin: { name: "Admin", text: "Edytujesz dane; role i ustawienia zmieniasz w arkuszu (zakładki Dostęp i _Ustawienia)." },
+  przegladajacy: { name: "Przeglądający", text: "Możesz przeglądać całą bazę i zgłaszać nowe firmy. Mail i telefon zobaczysz po kliknięciu „Pokaż kontakt”, ale liczba odsłonięć na dzień jest ograniczona." },
+  edytor: { name: "Edytor", text: "Dodajesz i edytujesz firmy, kontakty i projekty oraz rozpatrujesz zgłoszenia od działaczy." },
+  admin: { name: "Admin", text: "Masz uprawnienia edytora i wgląd w dziennik. Role i ustawienia zmieniasz w arkuszu, w zakładkach Dostęp i _Ustawienia." },
 } as const;
 
 async function Settings() {

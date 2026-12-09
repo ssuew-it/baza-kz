@@ -25,7 +25,7 @@ const p = (rowNumber: number, acronym: string, fullName: string): Project => ({
 
 export const DEMO_SNAPSHOT: Snapshot = {
   companies: [
-    c(2, { name: "Odra Energia", industry: "energetyka", website: "https://example.com", contactPerson: "Marta Zielińska, specjalistka ds. sponsoringu", email: "m.zielinska@example.com", phone: "+48 600 100 200", mediapack: "https://drive.google.com/drive/folders/demo", longTerm: true, caretaker: "Zuzanna Kowal", learners: ["Ola Nowak", "Kuba Lis"], brandGuidelines: "Logo zawsze na białym tle. Nazwa w komunikacji: „Odra Energia — partner strategiczny Samorządu”." }),
+    c(2, { name: "Odra Energia", industry: "energetyka", website: "https://example.com", contactPerson: "Marta Zielińska, specjalistka ds. sponsoringu", email: "m.zielinska@example.com", phone: "+48 600 100 200", mediapack: "https://drive.google.com/drive/folders/demo", longTerm: true, caretaker: "Zuzanna Kowal", learners: ["Ola Nowak", "Kuba Lis"], brandGuidelines: "Logo zawsze na białym tle. Nazwa w komunikacji: „Odra Energia – partner strategiczny Samorządu”." }),
     c(3, { name: "Kawiarnia Pod Zegarem", industry: "gastronomia", contactPerson: "Piotr Wróbel, właściciel", phone: "+48 600 300 400" }),
     c(4, { name: "Bank Dolnośląski", industry: "bankowość", contactPerson: "Joanna Mazur", email: "sponsoring@bank.example", longTerm: true, caretaker: "Michał Duda", learners: ["Ewa Sikora"] }),
     c(5, { name: "Drukarnia Świt", industry: "poligrafia", contactPerson: "Adam Krawczyk" }),

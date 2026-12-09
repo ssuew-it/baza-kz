@@ -135,7 +135,7 @@ function protectRequest(tab: keyof typeof SHEETS, editors: string[]): Request {
     addProtectedRange: {
       protectedRange: {
         range: { sheetId: SHEET_IDS[tab] },
-        description: `${SHEETS[tab]} — edycja tylko dla adminów`,
+        description: `${SHEETS[tab]}: edycja tylko dla adminów`,
         warningOnly: false,
         editors: { users: editors },
       },
@@ -177,7 +177,7 @@ export function buildSetupRequests(opts: SetupOptions): Request[] {
   const ours = new Set<string>(Object.values(SHEETS));
   const clash = opts.existingSheets.find((s) => ours.has(s.title));
   if (clash) {
-    throw new Error(`Arkusz ma już zakładkę „${clash.title}” — skrypt działa tylko na pustym arkuszu.`);
+    throw new Error(`Arkusz ma już zakładkę „${clash.title}”. Skrypt działa tylko na pustym arkuszu.`);
   }
 
   const requests: Request[] = [];

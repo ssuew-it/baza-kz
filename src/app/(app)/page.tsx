@@ -47,7 +47,7 @@ export default function StartPage() {
           </div>
           <div>
             <h2 className="title-2">Współprace długoterminowe</h2>
-            <p className="subhead">Stali partnerzy Samorządu: opiekunowie, mediapacki, wytyczne i historia współpracy.</p>
+            <p className="subhead">Stali partnerzy Samorządu razem z opiekunami, mediapackami i historią współpracy.</p>
           </div>
           <div className="feature-count">
             <strong>
@@ -68,7 +68,7 @@ export default function StartPage() {
           </div>
           <div>
             <h2 className="title-2">Baza kontaktów</h2>
-            <p className="subhead">Wszystkie firmy, z którymi Samorząd się kontaktował, i jak to się skończyło.</p>
+            <p className="subhead">Firmy, z którymi Samorząd już rozmawiał, i to, czym się to skończyło.</p>
           </div>
           <div className="feature-count">
             <strong>

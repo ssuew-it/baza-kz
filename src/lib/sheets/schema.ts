@@ -101,11 +101,11 @@ export const HEADERS = {
 } as const satisfies Record<TabKey, readonly Column[]>;
 
 export const STATUSES = [
-  { value: "Udana współpraca", color: "#B6D7A8", description: "Partner dogadany, współpraca przebiegła bez zarzutów" },
-  { value: "Brak odpowiedzi", color: "#8E7CC3", description: "Brak odpowiedzi" },
-  { value: "Zainteresowany – nie na teraz", color: "#FFD966", description: "Wstępnie zainteresowani, ale teraz brak pieniędzy/czasu/możliwości" },
-  { value: "Nie jest zainteresowany", color: "#EA9999", description: "Partner odpowiedział, ale nie jest zainteresowany na ten moment" },
-  { value: "BARDZO nie zainteresowany", color: "#FF0000", description: "Partner odpowiedział – nie dzwonić, bardzo niezainteresowany" },
+  { value: "Udana współpraca", color: "#B6D7A8", description: "Dogadaliśmy się, a współpraca przebiegła bez zarzutów" },
+  { value: "Brak odpowiedzi", color: "#8E7CC3", description: "Firma nie odpisała ani nie oddzwoniła" },
+  { value: "Zainteresowany – nie na teraz", color: "#FFD966", description: "Są zainteresowani, ale teraz nie mają budżetu, czasu albo możliwości" },
+  { value: "Nie jest zainteresowany", color: "#EA9999", description: "Odpisali, że współpraca ich teraz nie interesuje" },
+  { value: "BARDZO nie zainteresowany", color: "#FF0000", description: "Prosili, żeby więcej do nich nie dzwonić ani nie pisać" },
 ] as const;
 
 export type StatusValue = (typeof STATUSES)[number]["value"];
