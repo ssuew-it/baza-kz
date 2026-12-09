@@ -16,7 +16,8 @@ async function main() {
   const env = parseEnv(process.env);
 
   const adminArg = process.argv.indexOf("--admin");
-  const adminEmails = adminArg > -1 ? process.argv[adminArg + 1].split(",").map((s) => s.trim().toLowerCase()) : [];
+  const adminList = adminArg > -1 ? (process.argv[adminArg + 1] ?? "") : "";
+  const adminEmails = adminList.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
   if (adminEmails.length === 0) throw new Error("Podaj co najmniej jednego admina: --admin mail1,mail2");
 
   const auth = new JWT({
@@ -60,7 +61,7 @@ async function main() {
       valueInputOption: "RAW",
       data: [
         ...headerData,
-        { range: range("projekty", "A2"), values: SEED_PROJECTS.map((p) => [p, "", "2026/27", "", "", "FALSE"]) },
+        { range: range("projekty", "A2"), values: SEED_PROJECTS.map((p) => [p, "", "2026/27", "", "", false]) },
         { range: range("dostep", "A2"), values: adminEmails.map((m) => [m, "admin", ""]) },
         { range: range("ustawienia", "A2"), values: [["limit_odsloniec", "20"], ["mail_stopka", ""]] },
         { range: range("instrukcja", "A1"), values: INSTRUCTION_ROWS },

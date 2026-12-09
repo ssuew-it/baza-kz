@@ -39,7 +39,15 @@ export function RevealButton(props: Props) {
         type="button"
         className="btn btn-small btn-stamp"
         disabled={pending}
-        onClick={() => startTransition(async () => setResult(await revealContact(props)))}
+        onClick={() =>
+          startTransition(async () => {
+            try {
+              setResult(await revealContact(props));
+            } catch {
+              setResult({ ok: false, error: "brak" });
+            }
+          })
+        }
       >
         {pending ? "Odsłaniam…" : "Pokaż kontakt"}
       </button>
@@ -47,7 +55,7 @@ export function RevealButton(props: Props) {
         <span role="alert" style={{ fontSize: 13, color: "var(--danger)" }}>
           {result.error === "limit"
             ? `Osiągnięto dzienny limit odsłonięć (${result.limit}). Spróbuj jutro.`
-            : "Nie udało się pobrać kontaktu. Odśwież stronę."}
+            : "Nie udało się pobrać kontaktu. Odczekaj chwilę i spróbuj ponownie."}
         </span>
       )}
     </span>

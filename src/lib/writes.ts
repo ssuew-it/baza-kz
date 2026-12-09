@@ -1,20 +1,25 @@
 import "server-only";
-import { requireRole, type SessionUser } from "@/lib/auth/session";
+import { ForbiddenError, requireRole, type SessionUser } from "@/lib/auth/session";
 import { isDemo } from "@/lib/demo";
-import { cellUpdates, columnLetter, columnOf, findRowById, findRowByName } from "@/lib/domain/rows";
+import { cellUpdates, columnLetter, columnOf, findRowById, findRowByName, renameCascadeRows } from "@/lib/domain/rows";
 import { readTab, tabRange, updateCells } from "@/lib/sheets/client";
 import type { TabKey } from "@/lib/sheets/schema";
 import type { Errors } from "@/lib/validation";
 
 export type FormState = { errors?: Errors; message?: string } | undefined;
 
+export const GOOGLE_DOWN = "Arkusz Google chwilowo nie odpowiada. Odczekaj chwilę i spróbuj ponownie.";
+
 /** Resolves the editor or returns a form error (never throws to the client). */
 export async function editorOrError(): Promise<{ user: SessionUser } | { error: FormState }> {
   if (isDemo()) return { error: { message: "Tryb demo — zapis do arkusza jest wyłączony." } };
   try {
     return { user: await requireRole("edytor") };
-  } catch {
-    return { error: { message: "Nie masz uprawnień do edycji. Poproś admina o rolę edytora." } };
+  } catch (error) {
+    if (error instanceof ForbiddenError) {
+      return { error: { message: "Nie masz uprawnień do edycji. Poproś admina o rolę edytora." } };
+    }
+    return { error: { message: GOOGLE_DOWN } };
   }
 }
 
@@ -42,11 +47,12 @@ export async function updateById(
   return true;
 }
 
-export async function setColumnValues(tab: TabKey, key: string, rows: number[], value: string): Promise<void> {
-  if (rows.length === 0) return;
+/** Replaces `oldValue` with `newValue` in one column; rows are located and written from the same read. */
+export async function renameInColumn(tab: TabKey, key: string, oldValue: string, newValue: string): Promise<void> {
   const sheet = await readTab(tab);
   const col = columnOf(tab, sheet, key);
   if (!col) return;
+  const rows = renameCascadeRows(col.cells, oldValue);
   const letter = columnLetter(col.index);
-  await updateCells(rows.map((row) => ({ range: tabRange(tab, `${letter}${row}`), value })));
+  await updateCells(rows.map((row) => ({ range: tabRange(tab, `${letter}${row}`), value: newValue })));
 }

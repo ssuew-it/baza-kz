@@ -30,6 +30,7 @@ export async function createProject(_prev: FormState, fd: FormData): Promise<For
 }
 
 export async function setProjectArchived(acronym: string, archived: boolean): Promise<FormState> {
+  if (typeof acronym !== "string" || typeof archived !== "boolean") return { message: "Nieprawidłowe żądanie." };
   const guard = await editorOrError();
   if ("error" in guard) return guard.error;
   const ok = await updateById("projekty", acronym, { archived });

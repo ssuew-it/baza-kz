@@ -16,7 +16,7 @@ export async function getSnapshot(): Promise<Snapshot> {
   "use cache";
   if (isDemo()) return DEMO_SNAPSHOT;
   cacheTag(SHEET_TAG);
-  cacheLife({ stale: 30, revalidate: 60, expire: 3600 });
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
 
   const [firmy, projekty, kontakty, dostep, ustawienia] = await batchRead([
     tabRange("firmy"),

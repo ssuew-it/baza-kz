@@ -118,3 +118,27 @@ describe("contact refs for rows without ID", () => {
     expect(contactByRef([other], ref)).toBeUndefined();
   });
 });
+
+import { duplicateIds } from "@/lib/domain/queries";
+
+describe("duplicateIds", () => {
+  it("reports IDs used by more than one row (copy-pasted rows)", () => {
+    const dup = { ...s, companies: [...s.companies, { ...s.companies[0], rowNumber: 20, name: "Kopia" }], contacts: [...s.contacts, { ...s.contacts[0], rowNumber: 30 }] };
+    expect(duplicateIds(dup)).toEqual([
+      { id: "F-0001", tab: "Firmy", rows: [2, 20] },
+      { id: "K-0001", tab: "Kontakty", rows: [2, 30] },
+    ]);
+  });
+  it("returns nothing for a clean sheet", () => {
+    expect(duplicateIds(s)).toEqual([]);
+  });
+});
+
+describe("companyByRef with special characters", () => {
+  const pct = { ...s, companies: [...s.companies, { ...s.companies[1], rowNumber: 40, name: "100% Bio" }] };
+  it("finds an ID-less company whose name contains % whether or not the router already decoded the param", () => {
+    const ref = companyRef(pct.companies.at(-1)!);
+    expect(companyByRef(pct, ref)?.name).toBe("100% Bio");
+    expect(companyByRef(pct, decodeURIComponent(ref))?.name).toBe("100% Bio");
+  });
+});

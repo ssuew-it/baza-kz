@@ -27,11 +27,14 @@ export function companyRef(c: Company): string {
 
 export function companyByRef(s: Snapshot, ref: string): Company | undefined {
   if (!ref.startsWith("n:")) return companyById(s, ref);
+  const raw = ref.slice(2);
+  let decoded: string | null = null;
   try {
-    return companyByName(s, decodeURIComponent(ref.slice(2)));
+    decoded = decodeURIComponent(raw);
   } catch {
-    return undefined;
+    // Already decoded by the router and contains a lone "%".
   }
+  return (decoded !== null ? companyByName(s, decoded) : undefined) ?? companyByName(s, raw);
 }
 
 export function companyHistory(s: Snapshot, company: Company): Contact[] {
@@ -99,4 +102,19 @@ export function contactByRef(contacts: Contact[], ref: string): Contact | undefi
   const [, row, fingerprint] = m;
   const candidates = contacts.filter((c) => !c.id && contactFingerprint(c) === fingerprint);
   return candidates.find((c) => c.rowNumber === Number(row)) ?? candidates[0];
+}
+
+export type DuplicateId = { id: string; tab: "Firmy" | "Kontakty"; rows: number[] };
+
+/** IDs shared by several rows — usually a row copy-pasted by hand. Only the first row is reachable in the app. */
+export function duplicateIds(s: Snapshot): DuplicateId[] {
+  const result: DuplicateId[] = [];
+  const scan = (tab: DuplicateId["tab"], rows: { id: string; rowNumber: number }[]) => {
+    const byId = new Map<string, number[]>();
+    for (const r of rows) if (r.id) byId.set(r.id, [...(byId.get(r.id) ?? []), r.rowNumber]);
+    for (const [id, list] of byId) if (list.length > 1) result.push({ id, tab, rows: list });
+  };
+  scan("Firmy", s.companies);
+  scan("Kontakty", s.contacts);
+  return result;
 }

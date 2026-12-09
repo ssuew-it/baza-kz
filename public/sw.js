@@ -28,11 +28,12 @@ self.addEventListener("notificationclick", (event) => {
   if (url.origin !== self.location.origin) return;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
-      for (const client of windows) {
-        if ("focus" in client) {
-          client.navigate(url.href);
-          return client.focus();
-        }
+      const controlled = windows.find((c) => "navigate" in c && c.url.startsWith(self.location.origin));
+      if (controlled) {
+        return controlled
+          .navigate(url.href)
+          .then((c) => (c || controlled).focus())
+          .catch(() => self.clients.openWindow(url.href));
       }
       return self.clients.openWindow(url.href);
     }),

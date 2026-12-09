@@ -3,6 +3,7 @@ import { sheets, type sheets_v4 } from "@googleapis/sheets";
 import { drive, type drive_v3 } from "@googleapis/drive";
 import { JWT } from "google-auth-library";
 import { env } from "@/lib/env";
+import { withRetry } from "@/lib/retry";
 import { a1, type Cell } from "@/lib/domain/rows";
 import { SHEETS, type TabKey } from "./schema";
 
@@ -36,11 +37,11 @@ export function tabRange(tab: TabKey, range = "A:Z"): string {
 }
 
 export async function batchRead(ranges: string[]): Promise<string[][][]> {
-  const res = await sheetsApi().spreadsheets.values.batchGet({
+  const res = await withRetry(() => sheetsApi().spreadsheets.values.batchGet({
     spreadsheetId: env.GOOGLE_SHEET_ID,
     ranges,
     valueRenderOption: "FORMATTED_VALUE",
-  });
+  }));
   return (res.data.valueRanges ?? []).map((vr) => (vr.values as string[][] | undefined) ?? []);
 }
 
@@ -51,33 +52,33 @@ export async function readTab(tab: TabKey): Promise<string[][]> {
 
 /** All writes are RAW: user text is never parsed as a formula, number or date. */
 export async function appendRow(tab: TabKey, row: Cell[]): Promise<void> {
-  await sheetsApi().spreadsheets.values.append({
+  await withRetry(() => sheetsApi().spreadsheets.values.append({
     spreadsheetId: env.GOOGLE_SHEET_ID,
     range: tabRange(tab, "A1"),
     valueInputOption: "RAW",
     insertDataOption: "INSERT_ROWS",
     requestBody: { values: [row] },
-  });
+  }), { retryOn: [429] });
 }
 
 export async function updateRow(tab: TabKey, rowNumber: number, row: Cell[]): Promise<void> {
-  await sheetsApi().spreadsheets.values.update({
+  await withRetry(() => sheetsApi().spreadsheets.values.update({
     spreadsheetId: env.GOOGLE_SHEET_ID,
     range: tabRange(tab, `A${rowNumber}`),
     valueInputOption: "RAW",
     requestBody: { values: [row] },
-  });
+  }));
 }
 
 export async function updateCells(updates: { range: string; value: Cell }[]): Promise<void> {
   if (updates.length === 0) return;
-  await sheetsApi().spreadsheets.values.batchUpdate({
+  await withRetry(() => sheetsApi().spreadsheets.values.batchUpdate({
     spreadsheetId: env.GOOGLE_SHEET_ID,
     requestBody: {
       valueInputOption: "RAW",
       data: updates.map((u) => ({ range: u.range, values: [[u.value]] })),
     },
-  });
+  }));
 }
 
 export async function deleteRow(tab: TabKey, rowNumber: number): Promise<void> {
@@ -93,18 +94,18 @@ export async function deleteRow(tab: TabKey, rowNumber: number): Promise<void> {
 
 export async function batchUpdate(requests: sheets_v4.Schema$Request[]): Promise<sheets_v4.Schema$Response[]> {
   if (requests.length === 0) return [];
-  const res = await sheetsApi().spreadsheets.batchUpdate({
+  const res = await withRetry(() => sheetsApi().spreadsheets.batchUpdate({
     spreadsheetId: env.GOOGLE_SHEET_ID,
     requestBody: { requests },
-  });
+  }), { retryOn: [429] });
   return res.data.replies ?? [];
 }
 
 export async function sheetIdOf(tab: TabKey): Promise<number> {
-  const res = await sheetsApi().spreadsheets.get({
+  const res = await withRetry(() => sheetsApi().spreadsheets.get({
     spreadsheetId: env.GOOGLE_SHEET_ID,
     fields: "sheets.properties(sheetId,title)",
-  });
+  }));
   const found = res.data.sheets?.find((s) => s.properties?.title === SHEETS[tab]);
   if (found?.properties?.sheetId == null) throw new Error(`Brak zakładki ${SHEETS[tab]} w arkuszu`);
   return found.properties.sheetId;

@@ -12,6 +12,7 @@ import { validateContact } from "@/lib/validation";
 import { editorOrError, stamp, type FormState } from "@/lib/writes";
 
 export async function saveContact(ref: string | null, _prev: FormState, fd: FormData): Promise<FormState> {
+  if (ref !== null && typeof ref !== "string") return { message: "Nieprawidłowe żądanie." };
   const guard = await editorOrError();
   if ("error" in guard) return guard.error;
   const { user } = guard;

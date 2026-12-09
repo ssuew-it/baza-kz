@@ -113,3 +113,13 @@ describe("normalizeDate", () => {
   it("converts dd/mm/yyyy", () => expect(normalizeDate("05/03/2026")).toBe("2026-03-05"));
   it("leaves free text untouched", () => expect(normalizeDate("marzec 2026")).toBe("marzec 2026"));
 });
+
+describe("parseStatus dash variants", () => {
+  it("ignores spacing around the dash", () => {
+    expect(parseStatus("Zainteresowany–nie na teraz")).toBe("Zainteresowany – nie na teraz");
+    expect(parseStatus("Zainteresowany  -  nie na teraz")).toBe("Zainteresowany – nie na teraz");
+  });
+  it("accepts the minus sign U+2212", () => {
+    expect(parseStatus("Zainteresowany − nie na teraz")).toBe("Zainteresowany – nie na teraz");
+  });
+});

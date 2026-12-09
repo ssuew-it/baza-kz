@@ -2,16 +2,17 @@
 
 import { redirect } from "next/navigation";
 import { nextId } from "@/lib/domain/ids";
-import { columnOf, renameCascadeRows, toRow } from "@/lib/domain/rows";
+import { columnOf, toRow } from "@/lib/domain/rows";
 import { companyByRef, companyRef } from "@/lib/domain/queries";
 import { appendLog } from "@/lib/log";
 import { afterCompanyCreated } from "@/lib/push/hooks";
 import { appendRow, readTab } from "@/lib/sheets/client";
 import { getSnapshot, invalidateSnapshot } from "@/lib/sheets/snapshot";
 import { validateCompany } from "@/lib/validation";
-import { editorOrError, setColumnValues, stamp, updateById, type FormState } from "@/lib/writes";
+import { editorOrError, renameInColumn, stamp, updateById, type FormState } from "@/lib/writes";
 
 export async function saveCompany(ref: string | null, _prev: FormState, fd: FormData): Promise<FormState> {
+  if (ref !== null && typeof ref !== "string") return { message: "Nieprawidłowe żądanie." };
   const guard = await editorOrError();
   if ("error" in guard) return guard.error;
   const { user } = guard;
@@ -28,17 +29,16 @@ export async function saveCompany(ref: string | null, _prev: FormState, fd: Form
     const sheet = await readTab("firmy");
     id = nextId("F", columnOf("firmy", sheet, "id")?.cells ?? []);
     await appendRow("firmy", toRow("firmy", { ...v.data, id, archived: false, ...stamp(user) }, sheet[0] ?? []));
-    await appendLog(user.email, "zapis_firmy", `${id} (nowa)`);
+    // Invalidate first: a retry after a later failure must see the new row (no duplicate company).
     invalidateSnapshot();
+    await appendLog(user.email, "zapis_firmy", `${id} (nowa)`).catch(() => undefined);
     await afterCompanyCreated({ ...v.data, id }, user.email);
   } else {
     id = existing.id || nextId("F", s.companies.map((c) => c.id));
     const found = await updateById("firmy", existing.id, { ...v.data, id, ...stamp(user) }, { key: "name", value: existing.name });
     if (!found) return { message: "Nie znaleziono wiersza tej firmy w arkuszu. Odśwież stronę i spróbuj ponownie." };
     if (v.data.name !== existing.name) {
-      const contacts = await readTab("kontakty");
-      const rows = renameCascadeRows(columnOf("kontakty", contacts, "company")?.cells ?? [], existing.name);
-      await setColumnValues("kontakty", "company", rows, v.data.name);
+      await renameInColumn("kontakty", "company", existing.name, v.data.name);
     }
     await appendLog(user.email, "zapis_firmy", id);
     invalidateSnapshot();
@@ -46,7 +46,8 @@ export async function saveCompany(ref: string | null, _prev: FormState, fd: Form
   redirect(`/firma/${encodeURIComponent(id)}`);
 }
 
-export async function setCompanyArchived(ref: string, archived: boolean): Promise<FormState> {
+export async function setCompanyArchived(ref: string, archived: boolean, _prev?: FormState): Promise<FormState> {
+  if (typeof ref !== "string" || typeof archived !== "boolean") return { message: "Nieprawidłowe żądanie." };
   const guard = await editorOrError();
   if ("error" in guard) return guard.error;
   const s = await getSnapshot();

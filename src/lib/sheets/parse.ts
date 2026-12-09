@@ -34,7 +34,11 @@ export function parseTable(values: string[][], tab: TabKey): RawRow[] {
 }
 
 const normStatus = (s: string) =>
-  s.toLowerCase().replace(/[-—‒]/g, "–").replace(/\s+/g, " ").trim();
+  s
+    .toLowerCase()
+    .replace(/\s*[-—‒−–]\s*/g, " – ")
+    .replace(/\s+/g, " ")
+    .trim();
 
 const STATUS_LOOKUP = new Map<string, StatusValue>(STATUSES.map((s) => [normStatus(s.value), s.value]));
 
