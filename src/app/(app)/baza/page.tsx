@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { Suspense } from "react";
+import { roleAtLeast } from "@/lib/auth/domain";
 import { TilesSkeleton } from "@/components/Skeletons";
 import { SearchableTiles } from "@/components/TileGrid";
 import { OrphanWarning } from "@/components/OrphanWarning";
@@ -12,6 +14,16 @@ async function Base() {
   const footerMail = s.settings.mail_stopka;
   return (
     <>
+      {roleAtLeast(user.role, "edytor") && (
+        <div className="actions" style={{ marginBottom: 16 }}>
+          <Link href="/firma/nowa" className="btn btn-primary btn-small">
+            + Dodaj firmę
+          </Link>
+          <Link href="/projekty" className="btn btn-small">
+            Projekty
+          </Link>
+        </div>
+      )}
       {user.role === "admin" && <OrphanWarning snapshot={s} />}
       <SearchableTiles tiles={toTiles(s)} />
       <p className="footer-note">

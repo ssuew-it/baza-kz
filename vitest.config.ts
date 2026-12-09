@@ -3,6 +3,7 @@ import tsconfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
   plugins: [tsconfigPaths()],
+  resolve: { alias: { "server-only": new URL("./tests/stubs/server-only.ts", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1") } },
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],

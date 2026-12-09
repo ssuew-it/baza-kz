@@ -1,0 +1,40 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { toRow } from "@/lib/domain/rows";
+import { appendLog } from "@/lib/log";
+import { appendRow, batchUpdate, readTab } from "@/lib/sheets/client";
+import { filterViewRequest } from "@/lib/sheets/setup-requests";
+import { getSnapshot, invalidateSnapshot } from "@/lib/sheets/snapshot";
+import { validateProject } from "@/lib/validation";
+import { editorOrError, updateById, type FormState } from "@/lib/writes";
+
+export async function createProject(_prev: FormState, fd: FormData): Promise<FormState> {
+  const guard = await editorOrError();
+  if ("error" in guard) return guard.error;
+
+  const v = validateProject(fd, await getSnapshot());
+  if (!v.ok) return { errors: v.errors };
+
+  const sheet = await readTab("projekty");
+  await appendRow("projekty", toRow("projekty", { ...v.data, archived: false }, sheet[0] ?? []));
+  try {
+    await batchUpdate([filterViewRequest(v.data.acronym)]);
+  } catch {
+    // Filter view is a convenience for manual work; the project itself is saved.
+  }
+  await appendLog(guard.user.email, "zapis_projektu", `${v.data.acronym} (nowy)`);
+  invalidateSnapshot();
+  revalidatePath("/projekty");
+  return { message: `Dodano projekt ${v.data.acronym}.` };
+}
+
+export async function setProjectArchived(acronym: string, archived: boolean): Promise<FormState> {
+  const guard = await editorOrError();
+  if ("error" in guard) return guard.error;
+  const ok = await updateById("projekty", acronym, { archived });
+  if (!ok) return { message: "Nie znaleziono projektu w arkuszu." };
+  await appendLog(guard.user.email, "zapis_projektu", `${acronym} (${archived ? "archiwizacja" : "przywrócenie"})`);
+  invalidateSnapshot();
+  return { message: archived ? `Zarchiwizowano ${acronym}.` : `Przywrócono ${acronym}.` };
+}

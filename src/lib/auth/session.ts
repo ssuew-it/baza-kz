@@ -46,3 +46,10 @@ export async function requireRole(min: Exclude<Role, "przegladajacy">): Promise<
   if (!user || !roleAtLeast(user.role, min)) throw new ForbiddenError();
   return user;
 }
+
+/** For editor-only pages: viewers are sent back to the start page. */
+export async function requireEditorPage(): Promise<SessionUser> {
+  const user = await requireUser();
+  if (!roleAtLeast(user.role, "edytor")) redirect("/");
+  return user;
+}
