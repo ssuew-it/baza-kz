@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { columnLetter, findRowById, findRowByName, mergeRow, renameCascadeRows, toRow } from "@/lib/domain/rows";
+import { cellUpdates, columnLetter, findRowById, findRowByName, renameCascadeRows, toRow } from "@/lib/domain/rows";
 
 describe("toRow", () => {
   it("places values under the sheet's current header order", () => {
@@ -7,7 +7,7 @@ describe("toRow", () => {
     expect(toRow("firmy", { id: "F-0001", name: "Orlen", longTerm: true, learners: ["A", "B"] }, header)).toEqual([
       "Orlen",
       "F-0001",
-      "TRUE",
+      true,
       "A, B",
     ]);
   });
@@ -15,25 +15,25 @@ describe("toRow", () => {
     expect(toRow("firmy", { name: "Orlen" }, ["Nazwa", "Moja kolumna", "Branża"])).toEqual(["Orlen", "", ""]);
   });
   it("writes false booleans as FALSE", () => {
-    expect(toRow("projekty", { acronym: "JWK26", archived: false }, ["Akronim", "Zarchiwizowana"])).toEqual(["JWK26", "FALSE"]);
+    expect(toRow("projekty", { acronym: "JWK26", archived: false }, ["Akronim", "Zarchiwizowana"])).toEqual(["JWK26", false]);
   });
 });
 
-describe("mergeRow", () => {
-  const header = ["ID", "Nazwa", "Moja kolumna", "Branża"];
-  it("keeps values in columns the app does not manage", () => {
-    expect(mergeRow("firmy", ["F-0001", "Orlen", "notatka Zuzi", "paliwa"], { name: "Orlen SA" }, header)).toEqual([
-      "F-0001",
-      "Orlen SA",
-      "notatka Zuzi",
-      "paliwa",
+describe("cellUpdates", () => {
+  const header = ["ID", "Nazwa", "Moja kolumna", "Telefon", "Długoterminowa"];
+  it("updates only the cells of keys present, leaving hand-made columns untouched", () => {
+    expect(cellUpdates("firmy", header, 7, { name: "Orlen SA", longTerm: false })).toEqual([
+      { range: "'Firmy'!B7", value: "Orlen SA" },
+      { range: "'Firmy'!E7", value: false },
     ]);
   });
-  it("only overwrites keys present in the update", () => {
-    expect(mergeRow("firmy", ["F-0001", "Orlen", "", "paliwa"], { industry: "" }, header)).toEqual(["F-0001", "Orlen", "", ""]);
+  it("keeps phone numbers as plain strings", () => {
+    expect(cellUpdates("firmy", header, 2, { phone: "+48 600 100 200" })).toEqual([
+      { range: "'Firmy'!D2", value: "+48 600 100 200" },
+    ]);
   });
-  it("pads short existing rows to the header length", () => {
-    expect(mergeRow("firmy", ["F-0001"], { industry: "IT" }, header)).toEqual(["F-0001", "", "", "IT"]);
+  it("skips keys whose column is missing from the sheet", () => {
+    expect(cellUpdates("firmy", header, 2, { website: "https://x.pl" })).toEqual([]);
   });
 });
 

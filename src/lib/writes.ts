@@ -1,8 +1,8 @@
 import "server-only";
 import { requireRole, type SessionUser } from "@/lib/auth/session";
 import { isDemo } from "@/lib/demo";
-import { columnLetter, columnOf, findRowById, findRowByName, mergeRow } from "@/lib/domain/rows";
-import { readTab, tabRange, updateCells, updateRow } from "@/lib/sheets/client";
+import { cellUpdates, columnLetter, columnOf, findRowById, findRowByName } from "@/lib/domain/rows";
+import { readTab, tabRange, updateCells } from "@/lib/sheets/client";
 import type { TabKey } from "@/lib/sheets/schema";
 import type { Errors } from "@/lib/validation";
 
@@ -38,7 +38,7 @@ export async function updateById(
     row = col ? findRowByName(col.cells, fallback.value) : null;
   }
   if (!row) return false;
-  await updateRow(tab, row, mergeRow(tab, sheet[row - 1] ?? [], values, sheet[0] ?? []));
+  await updateCells(cellUpdates(tab, sheet[0] ?? [], row, values));
   return true;
 }
 

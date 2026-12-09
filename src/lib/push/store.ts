@@ -67,7 +67,7 @@ export const sheetPushStore: PushStore & {
       const row = findRowById(endpointColumn(values), subscription.endpoint);
       const data = [email.toLowerCase(), JSON.stringify(subscription), kinds.join(","), new Date().toISOString()];
       if (row) await updateRow("push", row, data);
-      else await appendRow("push", data, { raw: true });
+      else await appendRow("push", data);
     });
   },
 };

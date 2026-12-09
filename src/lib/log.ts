@@ -13,7 +13,7 @@ export async function appendLog(email: string, action: string, object: string): 
     demoLog.push({ time, email, action, object });
     return;
   }
-  await appendRow("dziennik", [time.toISOString(), email, action, object], { raw: true });
+  await appendRow("dziennik", [time.toISOString(), email, action, object]);
 }
 
 /** Fresh (uncached) read — limits must not be bypassed by a stale cache. */

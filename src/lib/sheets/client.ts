@@ -3,6 +3,7 @@ import { sheets, type sheets_v4 } from "@googleapis/sheets";
 import { drive, type drive_v3 } from "@googleapis/drive";
 import { JWT } from "google-auth-library";
 import { env } from "@/lib/env";
+import { a1, type Cell } from "@/lib/domain/rows";
 import { SHEETS, type TabKey } from "./schema";
 
 /** The only module that talks to Google. Everything else works on plain values. */
@@ -31,7 +32,7 @@ export function driveApi(): drive_v3.Drive {
 
 /** Quotes a tab name for A1 notation (handles spaces, diacritics and leading underscores). */
 export function tabRange(tab: TabKey, range = "A:Z"): string {
-  return `'${SHEETS[tab].replace(/'/g, "''")}'!${range}`;
+  return a1(tab, range);
 }
 
 export async function batchRead(ranges: string[]): Promise<string[][][]> {
@@ -48,31 +49,32 @@ export async function readTab(tab: TabKey): Promise<string[][]> {
   return values;
 }
 
-export async function appendRow(tab: TabKey, row: string[], opts: { raw?: boolean } = {}): Promise<void> {
+/** All writes are RAW: user text is never parsed as a formula, number or date. */
+export async function appendRow(tab: TabKey, row: Cell[]): Promise<void> {
   await sheetsApi().spreadsheets.values.append({
     spreadsheetId: env.GOOGLE_SHEET_ID,
     range: tabRange(tab, "A1"),
-    valueInputOption: opts.raw ? "RAW" : "USER_ENTERED",
+    valueInputOption: "RAW",
     insertDataOption: "INSERT_ROWS",
     requestBody: { values: [row] },
   });
 }
 
-export async function updateRow(tab: TabKey, rowNumber: number, row: string[]): Promise<void> {
+export async function updateRow(tab: TabKey, rowNumber: number, row: Cell[]): Promise<void> {
   await sheetsApi().spreadsheets.values.update({
     spreadsheetId: env.GOOGLE_SHEET_ID,
     range: tabRange(tab, `A${rowNumber}`),
-    valueInputOption: "USER_ENTERED",
+    valueInputOption: "RAW",
     requestBody: { values: [row] },
   });
 }
 
-export async function updateCells(updates: { range: string; value: string }[]): Promise<void> {
+export async function updateCells(updates: { range: string; value: Cell }[]): Promise<void> {
   if (updates.length === 0) return;
   await sheetsApi().spreadsheets.values.batchUpdate({
     spreadsheetId: env.GOOGLE_SHEET_ID,
     requestBody: {
-      valueInputOption: "USER_ENTERED",
+      valueInputOption: "RAW",
       data: updates.map((u) => ({ range: u.range, values: [[u.value]] })),
     },
   });

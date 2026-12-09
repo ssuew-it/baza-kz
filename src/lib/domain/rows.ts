@@ -1,10 +1,18 @@
-import { HEADERS, type TabKey } from "@/lib/sheets/schema";
+import { HEADERS, SHEETS, type TabKey } from "@/lib/sheets/schema";
 import { normName } from "./ids";
 
 type Values = Record<string, unknown>;
 
-function cell(value: unknown): string {
-  if (typeof value === "boolean") return value ? "TRUE" : "FALSE";
+/** Cell values are written RAW: strings stay text (no formulas, no number/date guessing), booleans stay checkboxes. */
+export type Cell = string | boolean;
+
+/** A1 range on a tab, quoted (handles spaces, diacritics and leading underscores). */
+export function a1(tab: TabKey, range: string): string {
+  return `'${SHEETS[tab].replace(/'/g, "''")}'!${range}`;
+}
+
+function cell(value: unknown): Cell {
+  if (typeof value === "boolean") return value;
   if (Array.isArray(value)) return value.join(", ");
   if (value == null) return "";
   return String(value);
@@ -15,20 +23,29 @@ function keyFor(tab: TabKey, header: string): string | undefined {
 }
 
 /** New row in the order of the sheet's CURRENT header row (columns may have been rearranged by hand). */
-export function toRow(tab: TabKey, values: Values, headerRow: string[]): string[] {
+export function toRow(tab: TabKey, values: Values, headerRow: string[]): Cell[] {
   return headerRow.map((header) => {
     const key = keyFor(tab, header);
     return key ? cell(values[key]) : "";
   });
 }
 
-/** Updates only the keys present in `values`; columns unknown to the app keep their content. */
-export function mergeRow(tab: TabKey, existing: string[], values: Values, headerRow: string[]): string[] {
-  return headerRow.map((header, i) => {
+/**
+ * Cell-level updates for the keys present in `values` only. Other cells — including columns added by hand
+ * and their formulas — are never rewritten.
+ */
+export function cellUpdates(
+  tab: TabKey,
+  headerRow: string[],
+  rowNumber: number,
+  values: Values,
+): { range: string; value: Cell }[] {
+  const updates: { range: string; value: Cell }[] = [];
+  headerRow.forEach((header, i) => {
     const key = keyFor(tab, header);
-    if (key && key in values) return cell(values[key]);
-    return existing[i] ?? "";
+    if (key && key in values) updates.push({ range: a1(tab, `${columnLetter(i)}${rowNumber}`), value: cell(values[key]) });
   });
+  return updates;
 }
 
 /** `column` is a whole sheet column including its header; returns the 1-based row number. */
