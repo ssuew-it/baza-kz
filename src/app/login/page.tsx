@@ -32,7 +32,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
       <div className="login-card card">
         <div className="login-icon" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/sygnet-white.svg" alt="" />
+          <img src="/brand/baza-kz-white.svg" alt="" />
         </div>
         <h1 className="login-title">Baza KZ</h1>
         <p className="subhead">Partnerzy i historia kontaktów Samorządu Studentów UEW</p>

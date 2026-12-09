@@ -12,7 +12,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <Link href="/" className="brand" aria-label="Baza KZ — start">
           <span className="brand-mark" aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/sygnet-white.svg" alt="" />
+            <img src="/brand/baza-kz-white.svg" alt="" />
           </span>
           Baza KZ
         </Link>

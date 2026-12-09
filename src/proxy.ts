@@ -14,5 +14,5 @@ export default auth((req) => {
 });
 
 export const config = {
-  matcher: ["/((?!login|api/auth|manifest\\.webmanifest|sw\\.js|icons/|_next/|favicon\\.ico).*)"],
+  matcher: ["/((?!login|api/auth|manifest\\.webmanifest|sw\\.js|icons/|brand/|og/|_next/|favicon\\.ico).*)"],
 };
