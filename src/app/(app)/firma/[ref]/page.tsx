@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { HistoryItem } from "@/components/HistoryItem";
 import { OrphanWarning } from "@/components/OrphanWarning";
+import { RevealButton } from "@/components/RevealButton";
 import { CardSkeleton } from "@/components/Skeletons";
 import { requireUser } from "@/lib/auth/session";
 import { roleAtLeast } from "@/lib/auth/domain";
@@ -37,7 +38,10 @@ async function CompanyCard({ params }: { params: Promise<{ ref: string }> }) {
   if (!found || found.archived) notFound();
 
   const company = toPublicCompany(found);
-  const history = companyHistory(s, found).map(toPublicContact);
+  const rawHistory = companyHistory(s, found);
+  const history = rawHistory.map(toPublicContact);
+  const hasUsedContact = new Set(rawHistory.filter((c) => c.usedContact && c.id).map((c) => c.id));
+  const hasContactData = Boolean(found.email || found.phone || found.otherContacts);
   const canEdit = roleAtLeast(user.role, "edytor");
   const cref = companyRef(found);
   const logoUrl = company.logo ? `/api/logo/${encodeURIComponent(cref)}` : null;
@@ -69,10 +73,14 @@ async function CompanyCard({ params }: { params: Promise<{ ref: string }> }) {
               </a>
             )}
           </Fact>
-          <div>
-            <dt>Telefon, mail, inne kontakty</dt>
-            <dd>{/* reveal: Task 7 */}</dd>
-          </div>
+          {hasContactData && (
+            <div>
+              <dt>Telefon, mail, inne kontakty</dt>
+              <dd>
+                <RevealButton companyRef={cref} />
+              </dd>
+            </div>
+          )}
           <Fact label="Notatki">{company.notes && <span className="prose-block">{company.notes}</span>}</Fact>
         </dl>
 
@@ -118,6 +126,7 @@ async function CompanyCard({ params }: { params: Promise<{ ref: string }> }) {
               key={contact.id || i}
               contact={contact}
               open={i === 0}
+              usedContactSlot={hasUsedContact.has(contact.id) ? <RevealButton contactId={contact.id} /> : undefined}
               actions={
                 canEdit && contact.id ? (
                   <Link className="btn btn-small" href={`/kontakt/${encodeURIComponent(contact.id)}/edycja`}>

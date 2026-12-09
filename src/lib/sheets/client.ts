@@ -48,11 +48,11 @@ export async function readTab(tab: TabKey): Promise<string[][]> {
   return values;
 }
 
-export async function appendRow(tab: TabKey, row: string[]): Promise<void> {
+export async function appendRow(tab: TabKey, row: string[], opts: { raw?: boolean } = {}): Promise<void> {
   await sheetsApi().spreadsheets.values.append({
     spreadsheetId: env.GOOGLE_SHEET_ID,
     range: tabRange(tab, "A1"),
-    valueInputOption: "USER_ENTERED",
+    valueInputOption: opts.raw ? "RAW" : "USER_ENTERED",
     insertDataOption: "INSERT_ROWS",
     requestBody: { values: [row] },
   });
