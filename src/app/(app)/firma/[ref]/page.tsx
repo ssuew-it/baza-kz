@@ -9,7 +9,7 @@ import { CardSkeleton } from "@/components/Skeletons";
 import { requireUser } from "@/lib/auth/session";
 import { roleAtLeast } from "@/lib/auth/domain";
 import { toPublicCompany, toPublicContact } from "@/lib/domain/public";
-import { companyByRef, companyHistory, companyRef } from "@/lib/domain/queries";
+import { companyByRef, companyHistory, companyRef, contactRef } from "@/lib/domain/queries";
 import { getSnapshot } from "@/lib/sheets/snapshot";
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -39,8 +39,7 @@ async function CompanyCard({ params }: { params: Promise<{ ref: string }> }) {
 
   const company = toPublicCompany(found);
   const rawHistory = companyHistory(s, found);
-  const history = rawHistory.map(toPublicContact);
-  const hasUsedContact = new Set(rawHistory.filter((c) => c.usedContact && c.id).map((c) => c.id));
+  const history = rawHistory.map((c) => ({ ...toPublicContact(c), ref: contactRef(c), hasUsedContact: Boolean(c.usedContact) }));
   const hasContactData = Boolean(found.email || found.phone || found.otherContacts);
   const canEdit = roleAtLeast(user.role, "edytor");
   const cref = companyRef(found);
@@ -116,20 +115,20 @@ async function CompanyCard({ params }: { params: Promise<{ ref: string }> }) {
       </section>
 
       <h2 className="section-title">Historia kontaktu</h2>
-      {user.role === "admin" && <OrphanWarning snapshot={s} contactIds={history.map((h) => h.id)} />}
+      {user.role === "admin" && <OrphanWarning snapshot={s} contactIds={history.map((h) => h.id).filter(Boolean)} />}
       {history.length === 0 ? (
         <div className="empty">Nie ma jeszcze żadnych kontaktów z tą firmą.</div>
       ) : (
         <div className="history">
           {history.map((contact, i) => (
             <HistoryItem
-              key={contact.id || i}
+              key={contact.ref + i}
               contact={contact}
               open={i === 0}
-              usedContactSlot={hasUsedContact.has(contact.id) ? <RevealButton contactId={contact.id} /> : undefined}
+              usedContactSlot={contact.hasUsedContact ? <RevealButton contactRef={contact.ref} /> : undefined}
               actions={
-                canEdit && contact.id ? (
-                  <Link className="btn btn-small" href={`/kontakt/${encodeURIComponent(contact.id)}/edycja`}>
+                canEdit ? (
+                  <Link className="btn btn-small" href={`/kontakt/${encodeURIComponent(contact.ref)}/edycja`}>
                     Edytuj wpis
                   </Link>
                 ) : undefined

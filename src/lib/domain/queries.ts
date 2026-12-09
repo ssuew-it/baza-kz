@@ -79,3 +79,24 @@ export function orphans(s: Snapshot): Orphan[] {
   }
   return result;
 }
+
+/** Stable-ish fingerprint of a contact row's identifying content (for rows added by hand without ID). */
+export function contactFingerprint(c: Pick<Contact, "company" | "project" | "date" | "contactedBy">): string {
+  const text = [c.company, c.project, c.date, c.contactedBy].map(normName).join("|");
+  let hash = 5381;
+  for (let i = 0; i < text.length; i++) hash = ((hash * 33) ^ text.charCodeAt(i)) >>> 0;
+  return hash.toString(36);
+}
+
+/** URL-safe reference: the ID, or `r<row>-<fingerprint>` for manually added rows without ID. */
+export function contactRef(c: Contact): string {
+  return c.id || `r${c.rowNumber}-${contactFingerprint(c)}`;
+}
+
+export function contactByRef(contacts: Contact[], ref: string): Contact | undefined {
+  const m = ref.match(/^r(\d+)-([a-z0-9]+)$/);
+  if (!m) return ref ? contacts.find((c) => c.id === ref) : undefined;
+  const [, row, fingerprint] = m;
+  const candidates = contacts.filter((c) => !c.id && contactFingerprint(c) === fingerprint);
+  return candidates.find((c) => c.rowNumber === Number(row)) ?? candidates[0];
+}

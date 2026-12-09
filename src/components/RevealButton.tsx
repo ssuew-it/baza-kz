@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { revealContact, type RevealResult } from "@/app/actions/reveal";
 
-type Props = { companyRef: string } | { contactId: string };
+type Props = { companyRef: string } | { contactRef: string };
 
 const telHref = (phone: string) => "tel:" + phone.replace(/[^\d+]/g, "");
 

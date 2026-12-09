@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { roleAtLeast } from "@/lib/auth/domain";
 import { currentUser } from "@/lib/auth/session";
-import { companyByRef } from "@/lib/domain/queries";
+import { companyByRef, contactByRef, contactRef } from "@/lib/domain/queries";
 import { appendLog, readLog } from "@/lib/log";
 import { REVEAL_ACTION, revealLimit, revealPosition } from "@/lib/reveal";
 import { getSnapshot } from "@/lib/sheets/snapshot";
@@ -13,7 +13,7 @@ export type RevealResult =
   | { ok: true; email?: string; phone?: string; otherContacts?: string; usedContact?: string }
   | { ok: false; error: "limit" | "brak"; limit?: number };
 
-const input = z.union([z.object({ companyRef: z.string().min(1).max(300) }), z.object({ contactId: z.string().min(1).max(40) })]);
+const input = z.union([z.object({ companyRef: z.string().min(1).max(300) }), z.object({ contactRef: z.string().min(1).max(60) })]);
 
 /** Returns sensitive contact data for ONE company or contact, after logging the reveal. */
 export async function revealContact(raw: unknown): Promise<RevealResult> {
@@ -31,10 +31,9 @@ export async function revealContact(raw: unknown): Promise<RevealResult> {
     objectId = company.id || company.name;
     result = { ok: true, email: company.email, phone: company.phone, otherContacts: company.otherContacts };
   } else {
-    const { contactId } = parsed.data;
-    const contact = s.contacts.find((c) => c.id === contactId);
+    const contact = contactByRef(s.contacts, parsed.data.contactRef);
     if (!contact) return { ok: false, error: "brak" };
-    objectId = contact.id;
+    objectId = contactRef(contact);
     result = { ok: true, usedContact: contact.usedContact };
   }
 

@@ -89,3 +89,32 @@ describe("ids", () => {
     expect(normName("  ORLEN   S.A. ")).toBe("orlen s.a.");
   });
 });
+
+import { contactByRef, contactRef } from "@/lib/domain/queries";
+import type { Contact } from "@/lib/sheets/schema";
+
+describe("contact refs for rows without ID", () => {
+  const manual: Contact = { ...s.contacts[1], id: "", rowNumber: 9, company: "ORLEN S.A.", project: "DA26", date: "2026-10-01" };
+  const other: Contact = { ...manual, rowNumber: 10, project: "TWE26" };
+
+  it("uses the ID when present", () => {
+    expect(contactRef(s.contacts[0])).toBe("K-0001");
+    expect(contactByRef(s.contacts, "K-0001")?.id).toBe("K-0001");
+  });
+
+  it("builds a ref from row number and content for ID-less rows", () => {
+    expect(contactRef(manual)).toMatch(/^r9-[a-z0-9]+$/);
+    expect(contactByRef([manual, other], contactRef(manual))).toBe(manual);
+  });
+
+  it("still finds the row after a manual sort moved it", () => {
+    const ref = contactRef(manual);
+    const moved = { ...manual, rowNumber: 3 };
+    expect(contactByRef([other, moved], ref)).toBe(moved);
+  });
+
+  it("refuses when no row has the same content", () => {
+    const ref = contactRef(manual);
+    expect(contactByRef([other], ref)).toBeUndefined();
+  });
+});
