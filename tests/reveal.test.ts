@@ -61,3 +61,30 @@ describe("parseLog", () => {
     expect(log[0].time.toISOString()).toBe("2026-12-09T23:10:00.000Z");
   });
 });
+
+import { revealPosition } from "@/lib/reveal";
+
+describe("revealPosition (append-then-count, safe under parallel requests)", () => {
+  const mk = (n: number, nonce: string, email = "ania@samorzad.ue.wroc.pl"): LogEntry => ({
+    time: new Date(`2026-12-09T23:${String(10 + n).padStart(2, "0")}:00Z`),
+    email,
+    action: "odsloniecie_kontaktu",
+    object: `F-0001 #${nonce}`,
+  });
+
+  it("counts this user's reveals today up to and including the entry with the nonce", () => {
+    const log = [mk(1, "a"), mk(2, "x", "jan@samorzad.ue.wroc.pl"), mk(3, "b"), mk(4, "c")];
+    expect(revealPosition(log, "ania@samorzad.ue.wroc.pl", now, "b")).toBe(2);
+  });
+
+  it("gives parallel requests distinct positions, so only the first `limit` pass", () => {
+    const log = Array.from({ length: 5 }, (_, i) => mk(i, `n${i}`));
+    const positions = log.map((_, i) => revealPosition(log, "ania@samorzad.ue.wroc.pl", now, `n${i}`));
+    expect(positions).toEqual([1, 2, 3, 4, 5]);
+    expect(positions.filter((p) => p <= 3)).toHaveLength(3);
+  });
+
+  it("returns Infinity when the entry is missing (fail closed)", () => {
+    expect(revealPosition([mk(1, "a")], "ania@samorzad.ue.wroc.pl", now, "zzz")).toBe(Number.POSITIVE_INFINITY);
+  });
+});

@@ -34,3 +34,20 @@ export function parseLog(values: string[][]): LogEntry[] {
     .map((r) => ({ time: new Date(r.time), email: r.email, action: r.action, object: r.object }))
     .filter((e) => !Number.isNaN(e.time.getTime()));
 }
+
+/**
+ * 1-based position of this request's log entry (tagged ` #<nonce>`) among the user's reveals today,
+ * in sheet order. Used after appending, so parallel requests each get a distinct position and only the
+ * first `limit` of them pass. Missing entry → Infinity (fail closed).
+ */
+export function revealPosition(log: LogEntry[], email: string, now: Date, nonce: string): number {
+  const who = email.toLowerCase();
+  const today = warsawDay(now);
+  let count = 0;
+  for (const e of log) {
+    if (e.action !== REVEAL_ACTION || e.email.toLowerCase() !== who || warsawDay(e.time) !== today) continue;
+    count++;
+    if (e.object.endsWith(` #${nonce}`)) return count;
+  }
+  return Number.POSITIVE_INFINITY;
+}

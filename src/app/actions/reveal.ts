@@ -1,10 +1,12 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { roleAtLeast } from "@/lib/auth/domain";
 import { currentUser } from "@/lib/auth/session";
 import { companyByRef } from "@/lib/domain/queries";
 import { appendLog, readLog } from "@/lib/log";
-import { canReveal, countRevealsToday, REVEAL_ACTION, revealLimit } from "@/lib/reveal";
+import { REVEAL_ACTION, revealLimit, revealPosition } from "@/lib/reveal";
 import { getSnapshot } from "@/lib/sheets/snapshot";
 
 export type RevealResult =
@@ -36,10 +38,13 @@ export async function revealContact(raw: unknown): Promise<RevealResult> {
     result = { ok: true, usedContact: contact.usedContact };
   }
 
-  const limit = revealLimit(s.settings);
-  const used = countRevealsToday(await readLog(), user.email, new Date());
-  if (!canReveal({ role: user.role, used, limit })) return { ok: false, error: "limit", limit };
-
-  await appendLog(user.email, REVEAL_ACTION, objectId);
+  // Log first, then count up to our own entry: parallel requests cannot all slip under the limit.
+  const nonce = randomUUID().slice(0, 8);
+  await appendLog(user.email, REVEAL_ACTION, `${objectId} #${nonce}`);
+  if (!roleAtLeast(user.role, "edytor")) {
+    const limit = revealLimit(s.settings);
+    const position = revealPosition(await readLog(), user.email, new Date(), nonce);
+    if (position > limit) return { ok: false, error: "limit", limit };
+  }
   return result;
 }
