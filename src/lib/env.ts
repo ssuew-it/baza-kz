@@ -6,7 +6,7 @@ const schema = z.object({
   GOOGLE_SA_PRIVATE_KEY: z
     .string()
     .min(1)
-    .transform((key) => key.replace(/\n/g, "\n")),
+    .transform((key) => key.replace(/\\n/g, "\n")),
   AUTH_SECRET: z.string().min(1),
   AUTH_GOOGLE_ID: z.string().min(1),
   AUTH_GOOGLE_SECRET: z.string().min(1),

@@ -1,0 +1,38 @@
+import "server-only";
+import { cacheLife, cacheTag, updateTag } from "next/cache";
+import { batchRead, tabRange } from "./client";
+import { parseAccess, parseCompanies, parseContacts, parseProjects, parseSettings } from "./parse";
+import type { Snapshot } from "./schema";
+
+export const SHEET_TAG = "sheet";
+
+/**
+ * Whole-sheet read, cached ~60 s and tagged so app writes can expire it.
+ * Manual edits in the sheet show up after at most about a minute.
+ * Note: the snapshot includes sensitive fields — never pass it to client components.
+ */
+export async function getSnapshot(): Promise<Snapshot> {
+  "use cache";
+  cacheTag(SHEET_TAG);
+  cacheLife({ stale: 30, revalidate: 60, expire: 3600 });
+
+  const [firmy, projekty, kontakty, dostep, ustawienia] = await batchRead([
+    tabRange("firmy"),
+    tabRange("projekty"),
+    tabRange("kontakty"),
+    tabRange("dostep"),
+    tabRange("ustawienia", "A:B"),
+  ]);
+  return {
+    companies: parseCompanies(firmy),
+    projects: parseProjects(projekty),
+    contacts: parseContacts(kontakty),
+    access: parseAccess(dostep),
+    settings: parseSettings(ustawienia),
+  };
+}
+
+/** Call from server actions after a write: the author sees their change immediately. */
+export function invalidateSnapshot(): void {
+  updateTag(SHEET_TAG);
+}

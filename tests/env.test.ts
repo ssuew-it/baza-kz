@@ -4,7 +4,7 @@ import { parseEnv } from "@/lib/env";
 const full = {
   GOOGLE_SHEET_ID: "sheet123",
   GOOGLE_SA_EMAIL: "sa@proj.iam.gserviceaccount.com",
-  GOOGLE_SA_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n",
+  GOOGLE_SA_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----\\n",
   AUTH_SECRET: "secret",
   AUTH_GOOGLE_ID: "gid",
   AUTH_GOOGLE_SECRET: "gsecret",

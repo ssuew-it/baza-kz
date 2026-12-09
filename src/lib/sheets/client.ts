@@ -1,0 +1,109 @@
+import "server-only";
+import { sheets, type sheets_v4 } from "@googleapis/sheets";
+import { drive, type drive_v3 } from "@googleapis/drive";
+import { JWT } from "google-auth-library";
+import { env } from "@/lib/env";
+import { SHEETS, type TabKey } from "./schema";
+
+/** The only module that talks to Google. Everything else works on plain values. */
+
+let authClient: JWT | undefined;
+
+function auth(): JWT {
+  authClient ??= new JWT({
+    email: env.GOOGLE_SA_EMAIL,
+    key: env.GOOGLE_SA_PRIVATE_KEY,
+    scopes: [
+      "https://www.googleapis.com/auth/spreadsheets",
+      "https://www.googleapis.com/auth/drive.readonly",
+    ],
+  });
+  return authClient;
+}
+
+export function sheetsApi(): sheets_v4.Sheets {
+  return sheets({ version: "v4", auth: auth() });
+}
+
+export function driveApi(): drive_v3.Drive {
+  return drive({ version: "v3", auth: auth() });
+}
+
+/** Quotes a tab name for A1 notation (handles spaces, diacritics and leading underscores). */
+export function tabRange(tab: TabKey, range = "A:Z"): string {
+  return `'${SHEETS[tab].replace(/'/g, "''")}'!${range}`;
+}
+
+export async function batchRead(ranges: string[]): Promise<string[][][]> {
+  const res = await sheetsApi().spreadsheets.values.batchGet({
+    spreadsheetId: env.GOOGLE_SHEET_ID,
+    ranges,
+    valueRenderOption: "FORMATTED_VALUE",
+  });
+  return (res.data.valueRanges ?? []).map((vr) => (vr.values as string[][] | undefined) ?? []);
+}
+
+export async function readTab(tab: TabKey): Promise<string[][]> {
+  const [values] = await batchRead([tabRange(tab)]);
+  return values;
+}
+
+export async function appendRow(tab: TabKey, row: string[]): Promise<void> {
+  await sheetsApi().spreadsheets.values.append({
+    spreadsheetId: env.GOOGLE_SHEET_ID,
+    range: tabRange(tab, "A1"),
+    valueInputOption: "USER_ENTERED",
+    insertDataOption: "INSERT_ROWS",
+    requestBody: { values: [row] },
+  });
+}
+
+export async function updateRow(tab: TabKey, rowNumber: number, row: string[]): Promise<void> {
+  await sheetsApi().spreadsheets.values.update({
+    spreadsheetId: env.GOOGLE_SHEET_ID,
+    range: tabRange(tab, `A${rowNumber}`),
+    valueInputOption: "USER_ENTERED",
+    requestBody: { values: [row] },
+  });
+}
+
+export async function updateCells(updates: { range: string; value: string }[]): Promise<void> {
+  if (updates.length === 0) return;
+  await sheetsApi().spreadsheets.values.batchUpdate({
+    spreadsheetId: env.GOOGLE_SHEET_ID,
+    requestBody: {
+      valueInputOption: "USER_ENTERED",
+      data: updates.map((u) => ({ range: u.range, values: [[u.value]] })),
+    },
+  });
+}
+
+export async function deleteRow(tab: TabKey, rowNumber: number): Promise<void> {
+  const sheetId = await sheetIdOf(tab);
+  await batchUpdate([
+    {
+      deleteDimension: {
+        range: { sheetId, dimension: "ROWS", startIndex: rowNumber - 1, endIndex: rowNumber },
+      },
+    },
+  ]);
+}
+
+export async function batchUpdate(requests: sheets_v4.Schema$Request[]): Promise<sheets_v4.Schema$Response[]> {
+  if (requests.length === 0) return [];
+  const res = await sheetsApi().spreadsheets.batchUpdate({
+    spreadsheetId: env.GOOGLE_SHEET_ID,
+    requestBody: { requests },
+  });
+  return res.data.replies ?? [];
+}
+
+export async function sheetIdOf(tab: TabKey): Promise<number> {
+  const res = await sheetsApi().spreadsheets.get({
+    spreadsheetId: env.GOOGLE_SHEET_ID,
+    fields: "sheets.properties(sheetId,title)",
+  });
+  const found = res.data.sheets?.find((s) => s.properties?.title === SHEETS[tab]);
+  if (found?.properties?.sheetId == null) throw new Error(`Brak zakładki ${SHEETS[tab]} w arkuszu`);
+  return found.properties.sheetId;
+}

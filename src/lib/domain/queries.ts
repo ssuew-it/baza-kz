@@ -1,0 +1,81 @@
+import type { Company, Contact, Snapshot, StatusValue } from "@/lib/sheets/schema";
+import { normName } from "./ids";
+
+const byName = (a: Company, b: Company) => a.name.localeCompare(b.name, "pl");
+
+export function activeCompanies(s: Snapshot): Company[] {
+  return s.companies.filter((c) => !c.archived).sort(byName);
+}
+
+export function longTermCompanies(s: Snapshot): Company[] {
+  return activeCompanies(s).filter((c) => c.longTerm);
+}
+
+export function companyById(s: Snapshot, id: string): Company | undefined {
+  return id ? s.companies.find((c) => c.id === id) : undefined;
+}
+
+export function companyByName(s: Snapshot, name: string): Company | undefined {
+  const wanted = normName(name);
+  return s.companies.find((c) => normName(c.name) === wanted);
+}
+
+/** URL-safe reference: the ID, or `n:<encoded name>` for manually added rows without ID. */
+export function companyRef(c: Company): string {
+  return c.id || "n:" + encodeURIComponent(c.name);
+}
+
+export function companyByRef(s: Snapshot, ref: string): Company | undefined {
+  if (!ref.startsWith("n:")) return companyById(s, ref);
+  try {
+    return companyByName(s, decodeURIComponent(ref.slice(2)));
+  } catch {
+    return undefined;
+  }
+}
+
+export function companyHistory(s: Snapshot, company: Company): Contact[] {
+  const wanted = normName(company.name);
+  return s.contacts
+    .filter((c) => normName(c.company) === wanted)
+    .sort((a, b) => {
+      if (!a.date) return b.date ? 1 : 0;
+      if (!b.date) return -1;
+      return b.date.localeCompare(a.date);
+    });
+}
+
+export function latestStatuses(s: Snapshot, company: Company, n = 3): (StatusValue | null)[] {
+  return companyHistory(s, company)
+    .slice(0, n)
+    .map((c) => c.status);
+}
+
+export function companyProjects(s: Snapshot, company: Company): string[] {
+  return [...new Set(companyHistory(s, company).map((c) => c.project).filter(Boolean))];
+}
+
+export function searchCompanies(s: Snapshot, q: string): Company[] {
+  const query = normName(q);
+  const active = activeCompanies(s);
+  if (!query) return active;
+  return active.filter(
+    (c) =>
+      normName(c.name).includes(query) ||
+      normName(c.industry).includes(query) ||
+      companyProjects(s, c).some((p) => normName(p).includes(query)),
+  );
+}
+
+export type Orphan = { contactId: string; reason: "firma" | "projekt"; value: string };
+
+export function orphans(s: Snapshot): Orphan[] {
+  const companies = new Set(s.companies.map((c) => normName(c.name)));
+  const projects = new Set(s.projects.map((p) => normName(p.acronym)));
+  const result: Orphan[] = [];
+  for (const c of s.contacts) {
+    if (!companies.has(normName(c.company))) result.push({ contactId: c.id, reason: "firma", value: c.company });
+    if (c.project && !projects.has(normName(c.project))) result.push({ contactId: c.id, reason: "projekt", value: c.project });
+  }
+  return result;
+}
