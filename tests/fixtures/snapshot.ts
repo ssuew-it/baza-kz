@@ -7,7 +7,6 @@ const company = (over: Partial<Company>): Company => ({
   industry: "",
   logo: "",
   website: "",
-  contactPerson: "",
   email: "",
   phone: "",
   otherContacts: "",
@@ -56,6 +55,7 @@ const project = (over: Partial<Project>): Project => ({
 });
 
 export const fixture: Snapshot = {
+  persons: [],
   companies: [
     company({
       rowNumber: 2, id: "F-0001", name: "ORLEN S.A.", industry: "paliwa",

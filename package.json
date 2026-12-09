@@ -10,7 +10,8 @@
     "test": "vitest run",
     "setup-sheet": "tsx scripts/setup-sheet.ts",
     "add-proposals-tab": "tsx scripts/add-proposals-tab.ts",
-    "update-instructions": "tsx scripts/update-instructions.ts"
+    "update-instructions": "tsx scripts/update-instructions.ts",
+    "upgrade-sheet": "tsx scripts/upgrade-sheet.ts"
   },
   "dependencies": {
     "@googleapis/drive": "^27.1.0",

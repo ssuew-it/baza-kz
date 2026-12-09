@@ -166,3 +166,8 @@ export function projectSummary(s: Snapshot, acronym: string): ProjectSummary | n
   })).filter((g) => g.items.length > 0);
   return { project, total: items.length, groups };
 }
+
+/** Distinct industries already used, for suggestions in forms. */
+export function industriesOf(s: Snapshot): string[] {
+  return [...new Set(s.companies.map((c) => c.industry.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pl"));
+}

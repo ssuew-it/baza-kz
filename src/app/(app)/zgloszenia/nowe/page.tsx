@@ -6,7 +6,7 @@ import { CardSkeleton } from "@/components/Skeletons";
 import { requireUser } from "@/lib/auth/session";
 import { activeCompanies, companyRef } from "@/lib/domain/queries";
 import { readProposals } from "@/lib/proposals";
-import type { Proposal } from "@/lib/sheets/schema";
+import { GENERAL_PROJECT, type Proposal } from "@/lib/sheets/schema";
 import { getSnapshot } from "@/lib/sheets/snapshot";
 
 const day = new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "short", timeZone: "Europe/Warsaw" });
@@ -23,7 +23,7 @@ async function NewProposal({ searchParams }: { searchParams: Promise<Record<stri
   const user = await requireUser();
   const sent = (await searchParams).wyslano === "1";
   const s = await getSnapshot();
-  const projects = s.projects.filter((p) => !p.archived).map((p) => p.acronym);
+  const projects = s.projects.filter((p) => !p.archived && p.acronym !== GENERAL_PROJECT.acronym).map((p) => p.acronym);
   const existing = activeCompanies(s).map((c) => ({ name: c.name, ref: companyRef(c) }));
   const industries = [...new Set(s.companies.map((c) => c.industry.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pl"));
   const mine = (await readProposals().catch(() => []))

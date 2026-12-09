@@ -4,7 +4,8 @@ import { ArchiveToggle } from "@/components/ArchiveToggle";
 import { CompanyForm } from "@/components/forms/CompanyForm";
 import { CardSkeleton } from "@/components/Skeletons";
 import { requireEditorPage } from "@/lib/auth/session";
-import { companyByRef, companyRef } from "@/lib/domain/queries";
+import { personKey, personsOf } from "@/lib/domain/persons";
+import { companyByRef, companyRef, industriesOf } from "@/lib/domain/queries";
 import { appendLog } from "@/lib/log";
 import { REVEAL_ACTION } from "@/lib/reveal";
 import { getSnapshot } from "@/lib/sheets/snapshot";
@@ -29,12 +30,13 @@ async function EditCompany({ params }: { params: Promise<{ ref: string }> }) {
         companyRef={cref}
         cancelHref={`/firma/${encodeURIComponent(cref)}`}
         existing={snapshot.companies.map((c) => ({ name: c.name, ref: companyRef(c) }))}
+        industries={industriesOf(snapshot)}
+        initialPersons={personsOf(snapshot, company).map((p) => ({ id: personKey(p), name: p.name, role: p.role, email: p.email, phone: p.phone, notes: p.notes }))}
         initial={{
           name: company.name,
           industry: company.industry,
           logo: company.logo,
           website: company.website,
-          contactPerson: company.contactPerson,
           email: company.email,
           phone: company.phone,
           otherContacts: company.otherContacts,

@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag, updateTag } from "next/cache";
 import { DEMO_SNAPSHOT, isDemo } from "@/lib/demo";
 import { batchRead, tabRange } from "./client";
-import { parseAccess, parseCompanies, parseContacts, parseProjects, parseSettings } from "./parse";
+import { parseAccess, parseCompanies, parseContacts, parsePersons, parseProjects, parseSettings } from "./parse";
 import type { Snapshot } from "./schema";
 
 export const SHEET_TAG = "sheet";
@@ -18,15 +18,14 @@ export async function getSnapshot(): Promise<Snapshot> {
   cacheTag(SHEET_TAG);
   cacheLife({ stale: 30, revalidate: 60, expire: 300 });
 
-  const [firmy, projekty, kontakty, dostep, ustawienia] = await batchRead([
-    tabRange("firmy"),
-    tabRange("projekty"),
-    tabRange("kontakty"),
-    tabRange("dostep"),
-    tabRange("ustawienia", "A:B"),
+  const [[firmy, projekty, kontakty, dostep, ustawienia], osoby] = await Promise.all([
+    batchRead([tabRange("firmy"), tabRange("projekty"), tabRange("kontakty"), tabRange("dostep"), tabRange("ustawienia", "A:B")]),
+    // Read apart: a sheet not yet upgraded (no „Osoby” tab) must still load, just without people.
+    batchRead([tabRange("osoby")]).then(([rows]) => rows, () => [] as string[][]),
   ]);
   return {
     companies: parseCompanies(firmy),
+    persons: parsePersons(osoby),
     projects: parseProjects(projekty),
     contacts: parseContacts(kontakty),
     access: parseAccess(dostep),

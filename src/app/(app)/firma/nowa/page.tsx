@@ -3,16 +3,18 @@ import { CompanyForm } from "@/components/forms/CompanyForm";
 import { CardSkeleton } from "@/components/Skeletons";
 import { requireEditorPage } from "@/lib/auth/session";
 import { proposalToCompanyValues } from "@/lib/domain/proposals";
-import { companyRef } from "@/lib/domain/queries";
+import { companyRef, industriesOf } from "@/lib/domain/queries";
 import { readProposals } from "@/lib/proposals";
 import { getSnapshot } from "@/lib/sheets/snapshot";
 
 async function Guarded({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireEditorPage();
   const { zgloszenie } = await searchParams;
-  const existing = (await getSnapshot()).companies.map((c) => ({ name: c.name, ref: companyRef(c) }));
+  const s = await getSnapshot();
+  const existing = s.companies.map((c) => ({ name: c.name, ref: companyRef(c) }));
   const proposal =
     typeof zgloszenie === "string" ? (await readProposals()).find((p) => p.id === zgloszenie && p.status === "nowe") : undefined;
+  const prefill = proposal ? proposalToCompanyValues(proposal) : undefined;
   return (
     <>
       {proposal && (
@@ -24,7 +26,9 @@ async function Guarded({ searchParams }: { searchParams: Promise<Record<string, 
         companyRef={null}
         cancelHref={proposal ? "/zgloszenia" : "/baza"}
         existing={existing}
-        initial={proposal ? proposalToCompanyValues(proposal) : undefined}
+        industries={industriesOf(s)}
+        initial={prefill?.company}
+        initialPersons={prefill?.persons}
         proposalId={proposal?.id}
       />
     </>

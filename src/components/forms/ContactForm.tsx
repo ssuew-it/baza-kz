@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { saveContact } from "@/app/actions/contacts";
-import { COOPERATION_TYPES, STATUSES } from "@/lib/sheets/schema";
+import { COOPERATION_TYPES, GENERAL_PROJECT, STATUSES } from "@/lib/sheets/schema";
 import type { FormState } from "@/lib/writes";
 import { FormMessage, Section, SelectField, TextArea, TextField } from "./Field";
 
@@ -45,7 +45,15 @@ export function ContactForm({
 
       <Section title="Kontakt" two>
         <SelectField name="company" label="Firma" options={companies} defaultValue={d("company")} error={e.company} required />
-        <SelectField name="project" label="Projekt" options={projects} defaultValue={d("project")} error={e.project} required />
+        <SelectField
+          name="project"
+          label="Projekt"
+          options={[GENERAL_PROJECT.acronym, ...projects.filter((p) => p !== GENERAL_PROJECT.acronym)]}
+          defaultValue={d("project")}
+          error={e.project}
+          hint="„Samorząd” wybierz, gdy kontakt nie dotyczył konkretnego projektu."
+          required
+        />
         <TextField name="date" label="Data kontaktu" type="date" defaultValue={d("date")} error={e.date} />
         <TextField name="contactedBy" label="Kto kontaktował" defaultValue={d("contactedBy")} autoComplete="name" />
         <SelectField

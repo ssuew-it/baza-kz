@@ -12,7 +12,6 @@ export function toPublicCompany(c: Company): PublicCompany {
     industry: c.industry,
     logo: c.logo,
     website: c.website,
-    contactPerson: c.contactPerson,
     mediapack: c.mediapack,
     longTerm: c.longTerm,
     caretaker: c.caretaker,

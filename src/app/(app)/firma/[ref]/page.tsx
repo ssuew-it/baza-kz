@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Archive, ChevronLeft, FolderOpen, Globe, Pencil, PhoneOff, Plus } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 import { ArchiveToggle } from "@/components/ArchiveToggle";
+import { CompanyContacts } from "@/components/CompanyContacts";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { HistoryItem } from "@/components/HistoryItem";
 import { OrphanWarning } from "@/components/OrphanWarning";
@@ -10,6 +11,7 @@ import { RevealButton } from "@/components/RevealButton";
 import { CardSkeleton } from "@/components/Skeletons";
 import { roleAtLeast } from "@/lib/auth/domain";
 import { requireUser } from "@/lib/auth/session";
+import { personsOf, toPublicPerson } from "@/lib/domain/persons";
 import { toPublicCompany, toPublicContact } from "@/lib/domain/public";
 import { companyByRef, companyHistory, companyRef, contactRef, doNotCall } from "@/lib/domain/queries";
 import { formatDate } from "@/components/HistoryItem";
@@ -41,6 +43,7 @@ async function CompanyCard({ params }: { params: Promise<{ ref: string }> }) {
   const history = rawHistory.map((c) => ({ ...toPublicContact(c), ref: contactRef(c), hasUsedContact: Boolean(c.usedContact) }));
   const hasContactData = Boolean(found.email || found.phone || found.otherContacts);
   const cref = companyRef(found);
+  const persons = personsOf(s, found).map(toPublicPerson);
   const logoUrl = company.logo ? `/api/logo/${encodeURIComponent(cref)}` : null;
   const website = safeUrl(company.website);
   const mediapack = safeUrl(company.mediapack);
@@ -124,21 +127,11 @@ async function CompanyCard({ params }: { params: Promise<{ ref: string }> }) {
       <div className="layout-2">
         <aside>
           <section className="group">
-            <h2 className="group-title">Kontakt</h2>
+            <h2 className="group-title">{persons.length > 1 ? `Osoby kontaktowe · ${persons.length}` : "Kontakt"}</h2>
             <div className="group-body card">
-              <Row label="Osoba kontaktowa">{company.contactPerson}</Row>
-              {hasContactData && (
-                <Row label="Telefon i mail">
-                  <RevealButton companyRef={cref} />
-                </Row>
-              )}
-              {!company.contactPerson && !hasContactData && (
-                <div className="row">
-                  <span className="row-label">Brak danych kontaktowych</span>
-                </div>
-              )}
+              <CompanyContacts companyRef={cref} persons={persons} hasGeneral={hasContactData} />
             </div>
-            {hasContactData && <p className="group-foot">Każde odsłonięcie kontaktu trafia do dziennika.</p>}
+            {(hasContactData || persons.some((p) => p.hasContact)) && <p className="group-foot">Każde odsłonięcie kontaktu trafia do dziennika.</p>}
           </section>
 
           {showLongTerm && (

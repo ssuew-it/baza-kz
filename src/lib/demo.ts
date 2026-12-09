@@ -1,4 +1,4 @@
-import type { Company, Contact, Project, Snapshot } from "@/lib/sheets/schema";
+import type { Company, Contact, Person, Project, Snapshot } from "@/lib/sheets/schema";
 
 /** Local preview with fictional data. Never active in production builds. */
 export function isDemo(): boolean {
@@ -9,7 +9,7 @@ export const DEMO_USER = { email: "demo@samorzad.ue.wroc.pl", name: "Ania Demo",
 
 const c = (rowNumber: number, over: Partial<Company>): Company => ({
   rowNumber, id: `F-${String(rowNumber - 1).padStart(4, "0")}`, name: "", industry: "", logo: "", website: "",
-  contactPerson: "", email: "", phone: "", otherContacts: "", mediapack: "", longTerm: false, caretaker: "",
+  email: "", phone: "", otherContacts: "", mediapack: "", longTerm: false, caretaker: "",
   learners: [], brandGuidelines: "", notes: "", archived: false, updatedAt: "", updatedBy: "", ...over,
 });
 
@@ -23,12 +23,24 @@ const p = (rowNumber: number, acronym: string, fullName: string): Project => ({
   rowNumber, acronym, fullName, academicYear: "2026/27", term: "", coordinator: "", archived: false,
 });
 
+const o = (rowNumber: number, over: Partial<Person>): Person => ({
+  rowNumber, id: `O-${String(rowNumber - 1).padStart(4, "0")}`, company: "", name: "", role: "", email: "", phone: "", notes: "",
+  updatedAt: "", updatedBy: "", ...over,
+});
+
 export const DEMO_SNAPSHOT: Snapshot = {
+  persons: [
+    o(2, { company: "Odra Energia", name: "Marta Zielińska", role: "specjalistka ds. sponsoringu", email: "m.zielinska@example.com", phone: "+48 600 100 200" }),
+    o(3, { company: "Odra Energia", name: "Tomasz Lis", role: "kierownik marketingu", email: "t.lis@example.com", notes: "Decyduje o budżecie na wydarzenia." }),
+    o(4, { company: "Kawiarnia Pod Zegarem", name: "Piotr Wróbel", role: "właściciel", phone: "+48 600 300 400" }),
+    o(5, { company: "Bank Dolnośląski", name: "Joanna Mazur", role: "sponsoring", email: "sponsoring@bank.example" }),
+    o(6, { company: "Drukarnia Świt", name: "Adam Krawczyk" }),
+  ],
   companies: [
-    c(2, { name: "Odra Energia", industry: "energetyka", website: "https://example.com", contactPerson: "Marta Zielińska, specjalistka ds. sponsoringu", email: "m.zielinska@example.com", phone: "+48 600 100 200", mediapack: "https://drive.google.com/drive/folders/demo", longTerm: true, caretaker: "Zuzanna Kowal", learners: ["Ola Nowak", "Kuba Lis"], brandGuidelines: "Logo zawsze na białym tle. Nazwa w komunikacji: „Odra Energia – partner strategiczny Samorządu”." }),
-    c(3, { name: "Kawiarnia Pod Zegarem", industry: "gastronomia", contactPerson: "Piotr Wróbel, właściciel", phone: "+48 600 300 400" }),
-    c(4, { name: "Bank Dolnośląski", industry: "bankowość", contactPerson: "Joanna Mazur", email: "sponsoring@bank.example", longTerm: true, caretaker: "Michał Duda", learners: ["Ewa Sikora"] }),
-    c(5, { name: "Drukarnia Świt", industry: "poligrafia", contactPerson: "Adam Krawczyk" }),
+    c(2, { name: "Odra Energia", industry: "energetyka", website: "https://example.com", email: "biuro@odra.example", mediapack: "https://drive.google.com/drive/folders/demo", longTerm: true, caretaker: "Zuzanna Kowal", learners: ["Ola Nowak", "Kuba Lis"], brandGuidelines: "Logo zawsze na białym tle. Nazwa w komunikacji: „Odra Energia – partner strategiczny Samorządu”." }),
+    c(3, { name: "Kawiarnia Pod Zegarem", industry: "gastronomia" }),
+    c(4, { name: "Bank Dolnośląski", industry: "bankowość", longTerm: true, caretaker: "Michał Duda", learners: ["Ewa Sikora"] }),
+    c(5, { name: "Drukarnia Świt", industry: "poligrafia" }),
     c(6, { name: "Siłownia Atlas", industry: "sport" }),
     c(7, { name: "Kancelaria Lex & Partnerzy", industry: "prawo" }),
     c(8, { name: "Pizzeria Neapol", industry: "gastronomia" }),

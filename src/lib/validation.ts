@@ -1,6 +1,7 @@
 import { normName } from "@/lib/domain/ids";
 import { findSimilar } from "@/lib/domain/similar";
-import { COOPERATION_TYPES, STATUSES, type Snapshot } from "@/lib/sheets/schema";
+import { COOPERATION_TYPES, GENERAL_PROJECT, STATUSES, type Snapshot } from "@/lib/sheets/schema";
+import type { PersonInput } from "@/lib/domain/persons";
 
 export type Errors = Record<string, string>;
 export type Validation<T> = { ok: true; data: T } | { ok: false; errors: Errors };
@@ -19,7 +20,6 @@ export type CompanyInput = {
   industry: string;
   logo: string;
   website: string;
-  contactPerson: string;
   email: string;
   phone: string;
   otherContacts: string;
@@ -54,7 +54,6 @@ export function validateCompany(fd: FormData, s: Snapshot, opts: { currentName?:
     industry: text(fd, "industry", 120),
     logo: urlField(fd, "logo", errors),
     website: urlField(fd, "website", errors),
-    contactPerson: text(fd, "contactPerson", 300),
     email,
     phone: text(fd, "phone", 100),
     otherContacts: text(fd, "otherContacts", 1000),
@@ -93,8 +92,9 @@ export function validateContact(fd: FormData, s: Snapshot): Validation<ContactIn
   if (!company) errors.company = "Wybierz firmę z listy.";
 
   const projectName = text(fd, "project", 20);
-  const project = s.projects.find((p) => normName(p.acronym) === normName(projectName));
-  if (!project) errors.project = "Wybierz projekt z listy.";
+  const general = normName(projectName) === normName(GENERAL_PROJECT.acronym) ? GENERAL_PROJECT : undefined;
+  const project = general ?? s.projects.find((p) => normName(p.acronym) === normName(projectName));
+  if (!project) errors.project = "Wybierz projekt z listy albo „Samorząd”.";
 
   const date = text(fd, "date", 20);
   if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) errors.date = "Podaj datę w formacie RRRR-MM-DD.";
@@ -154,4 +154,29 @@ export function validateProposal(fd: FormData): Validation<ProposalInput> {
   };
   if (!data.company) return { ok: false, errors: { company: "Podaj nazwę firmy." } };
   return { ok: true, data };
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Repeated `person.*` fields from the company form, in order; fully empty rows are dropped. */
+export function validatePersons(fd: FormData): Validation<PersonInput[]> {
+  const col = (k: string) => fd.getAll(`person.${k}`).map((v) => String(v ?? "").trim());
+  const [ids, names, roles, emails, phones, notes] = ["id", "name", "role", "email", "phone", "notes"].map(col);
+  const errors: Errors = {};
+  const data: PersonInput[] = [];
+  names.forEach((_, i) => {
+    const p: PersonInput = {
+      id: (ids[i] ?? "").slice(0, 20),
+      name: (names[i] ?? "").slice(0, 200),
+      role: (roles[i] ?? "").slice(0, 200),
+      email: (emails[i] ?? "").slice(0, 200),
+      phone: (phones[i] ?? "").slice(0, 100),
+      notes: (notes[i] ?? "").slice(0, 1000),
+    };
+    if (!p.name && !p.role && !p.email && !p.phone && !p.notes) return;
+    if (!p.name) errors[`person.${i}.name`] = "Podaj imię i nazwisko albo usuń tę osobę.";
+    if (p.email && !EMAIL_RE.test(p.email)) errors[`person.${i}.email`] = "To nie wygląda na adres e-mail.";
+    data.push(p);
+  });
+  return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data };
 }

@@ -21,12 +21,12 @@ describe("buildSetupRequests", () => {
     expect(firmy.properties.hidden).toBeFalsy();
   });
 
-  it("adds all nine tabs with fixed sheet ids", () => {
+  it("adds all ten tabs with fixed sheet ids", () => {
     expect(ofType("addSheet").map((r) => r.properties.sheetId).sort()).toEqual(Object.values(SHEET_IDS).sort());
   });
 
-  it("creates tables for Firmy, Projekty, Kontakty and Dostęp", () => {
-    expect(ofType("addTable").map((r) => r.table.name).sort()).toEqual(["Dostep", "Firmy", "Kontakty", "Projekty"]);
+  it("creates tables for Firmy, Projekty, Kontakty, Osoby and Dostęp", () => {
+    expect(ofType("addTable").map((r) => r.table.name).sort()).toEqual(["Dostep", "Firmy", "Kontakty", "Osoby", "Projekty"]);
   });
 
   it("puts all five statuses into the Kontakty status dropdown", () => {

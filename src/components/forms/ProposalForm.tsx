@@ -23,7 +23,7 @@ export function ProposalForm({ projects, existing, industries }: { projects: str
 
       <div className="pf-field">
         <label htmlFor="company" className="pf-label">
-          Jaka to firma?
+          Jaka to firma? <span className="pf-required" aria-hidden="true">*</span>
         </label>
         <input
           id="company"
@@ -74,12 +74,18 @@ export function ProposalForm({ projects, existing, industries }: { projects: str
       <fieldset className="pf-private">
         <legend className="pf-label">
           <Lock aria-hidden="true" />
-          Do kogo się odezwać
+          Do kogo się odezwać <span className="pf-optional">opcjonalnie</span>
         </legend>
-        <p className="pf-help">Widzą to tylko edytorzy. Nikt inny nie dostanie tych danych, dopóki firma nie trafi do bazy.</p>
+        <p className="pf-help">Te dane widzą tylko edytorzy. W bazie będą ukryte za przyciskiem „Pokaż kontakt”.</p>
         <div className="pf-two">
-          <input name="contactPerson" className="pf-input" aria-label="Osoba kontaktowa" placeholder="Imię i rola, np. Anna, szefowa sali" defaultValue={v.contactPerson} />
-          <input name="contact" className="pf-input" aria-label="Mail, telefon albo inny kontakt" placeholder="Mail, telefon, Instagram…" defaultValue={v.contact} />
+          <div className="pf-sub">
+            <label htmlFor="contactPerson">Osoba</label>
+            <input id="contactPerson" name="contactPerson" className="pf-input" placeholder="np. Anna Nowak, marketing" defaultValue={v.contactPerson} autoComplete="off" />
+          </div>
+          <div className="pf-sub">
+            <label htmlFor="contact">Mail, telefon albo inny sposób</label>
+            <input id="contact" name="contact" className="pf-input" placeholder="np. anna@firma.pl" defaultValue={v.contact} autoComplete="off" />
+          </div>
         </div>
       </fieldset>
 

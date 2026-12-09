@@ -645,34 +645,44 @@ a.link:hover {
 /* ── Company tiles ──────────────────────────────────────────────── */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 12px;
 }
-@media (min-width: 760px) {
+@media (min-width: 520px) {
   .tiles {
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .tiles {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
   }
 }
 .tile {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  min-height: 168px;
-  padding: 16px;
+  gap: 14px;
+  min-height: 208px;
+  padding: 20px;
   border-radius: var(--r-lg);
   transition:
     transform 300ms var(--ease),
     box-shadow 300ms var(--ease);
 }
+.tile .logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
+}
 .tile-name {
-  font: 600 1.0625rem/1.25 var(--font-display);
+  font: 600 1.25rem/1.2 var(--font-display);
   letter-spacing: -0.018em;
   overflow-wrap: anywhere;
 }
 .tile-meta {
-  margin-top: 2px;
-  font-size: 0.8125rem;
+  margin-top: 4px;
+  font-size: 0.9375rem;
   color: var(--label-2);
 }
 .tile-foot {
@@ -1087,6 +1097,7 @@ a.link:hover {
 .field {
   position: relative;
   display: grid;
+  align-content: start;
   gap: 6px;
   padding: 12px 16px;
 }
@@ -1805,5 +1816,95 @@ textarea.pf-input {
   }
   .steps {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ── Required fields ───────────────────────────────────────────── */
+.field:has(> input[required], > select[required]) > label::after,
+.pf-required {
+  content: " *";
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* ── Contact persons (form + company card) ────────────────────── */
+.persons {
+  display: grid;
+  gap: 12px;
+}
+.person {
+  position: relative;
+  margin: 0;
+  padding: 4px 0 8px;
+  border: 0;
+  min-width: 0;
+  border-radius: var(--r-lg);
+}
+.person-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.person-grid .span-2 {
+  grid-column: span 2;
+}
+.person-grid .field:nth-child(2)::before {
+  display: none;
+}
+.person-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 16px;
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--danger);
+  font: 500 0.875rem/1 var(--font-text);
+  cursor: pointer;
+}
+.person-remove svg {
+  width: 16px;
+  height: 16px;
+}
+.person-add {
+  justify-self: start;
+}
+.person-row {
+  gap: 6px;
+}
+.person-details {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9375rem;
+}
+.person-details a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+}
+.person-details svg {
+  width: 15px;
+  height: 15px;
+}
+.pf-sub {
+  display: grid;
+  gap: 4px;
+}
+.pf-sub label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--label-2);
+}
+@media (max-width: 560px) {
+  .person-grid {
+    grid-template-columns: 1fr;
+  }
+  .person-grid .span-2 {
+    grid-column: auto;
+  }
+  .person-grid .field:nth-child(2)::before {
+    display: block;
   }
 }

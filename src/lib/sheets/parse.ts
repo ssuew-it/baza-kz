@@ -6,6 +6,7 @@ import {
   type AccessEntry,
   type Company,
   type Contact,
+  type Person,
   type Project,
   type Proposal,
   type ProposalStatus,
@@ -77,7 +78,6 @@ export function parseCompanies(values: string[][]): Company[] {
       industry: r.industry,
       logo: r.logo,
       website: r.website,
-      contactPerson: r.contactPerson,
       email: r.email,
       phone: r.phone,
       otherContacts: r.otherContacts,
@@ -167,5 +167,22 @@ export function parseProposals(values: string[][]): Proposal[] {
       status: (PROPOSAL_STATUSES as readonly string[]).includes(r.status.trim()) ? (r.status.trim() as ProposalStatus) : "nowe",
       reason: r.reason,
       reviewedBy: r.reviewedBy,
+    }));
+}
+
+export function parsePersons(values: string[][]): Person[] {
+  return parseTable(values, "osoby")
+    .filter((r) => r.name !== "" && r.company !== "")
+    .map((r) => ({
+      rowNumber: Number(r.__row),
+      id: r.id,
+      company: r.company,
+      name: r.name,
+      role: r.role,
+      email: r.email,
+      phone: r.phone,
+      notes: r.notes,
+      updatedAt: r.updatedAt,
+      updatedBy: r.updatedBy,
     }));
 }

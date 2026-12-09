@@ -4,6 +4,7 @@ export const SHEETS = {
   firmy: "Firmy",
   projekty: "Projekty",
   kontakty: "Kontakty",
+  osoby: "Osoby",
   dostep: "Dostęp",
   instrukcja: "Instrukcja",
   dziennik: "_Dziennik",
@@ -24,7 +25,6 @@ export const HEADERS = {
     { key: "industry", header: "Branża" },
     { key: "logo", header: "Logo" },
     { key: "website", header: "Strona www" },
-    { key: "contactPerson", header: "Osoba kontaktowa" },
     { key: "email", header: "Mail" },
     { key: "phone", header: "Telefon" },
     { key: "otherContacts", header: "Inne kontakty" },
@@ -60,6 +60,17 @@ export const HEADERS = {
     { key: "interests", header: "Co ich interesuje" },
     { key: "concerns", header: "Wątpliwości" },
     { key: "afterNotes", header: "Informacja po współpracy" },
+    { key: "updatedAt", header: "Zmieniono" },
+    { key: "updatedBy", header: "Zmienił" },
+  ]),
+  osoby: cols([
+    { key: "id", header: "ID" },
+    { key: "company", header: "Firma" },
+    { key: "name", header: "Imię i nazwisko" },
+    { key: "role", header: "Stanowisko" },
+    { key: "email", header: "Mail" },
+    { key: "phone", header: "Telefon" },
+    { key: "notes", header: "Uwagi" },
     { key: "updatedAt", header: "Zmieniono" },
     { key: "updatedBy", header: "Zmienił" },
   ]),
@@ -124,7 +135,7 @@ export type Company = {
   industry: string;
   logo: string;
   website: string;
-  contactPerson: string;
+  /** General company contact (office, switchboard); people are in the Osoby tab. */
   email: string;
   phone: string;
   otherContacts: string;
@@ -202,8 +213,26 @@ export type Proposal = {
   reviewedBy: string;
 };
 
+/** A contact person at a company. Name and role are public; email, phone and notes are revealed on demand. */
+export type Person = {
+  rowNumber: number;
+  id: string;
+  company: string;
+  name: string;
+  role: string;
+  email: string;
+  phone: string;
+  notes: string;
+  updatedAt: string;
+  updatedBy: string;
+};
+
+/** Pseudo-project for contacts made on behalf of the whole Samorząd rather than one project. */
+export const GENERAL_PROJECT = { acronym: "Samorząd", fullName: "Kontakt w imieniu Samorządu, poza projektami" } as const;
+
 export type Snapshot = {
   companies: Company[];
+  persons: Person[];
   projects: Project[];
   contacts: Contact[];
   access: AccessEntry[];

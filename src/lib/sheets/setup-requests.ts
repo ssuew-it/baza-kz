@@ -14,6 +14,7 @@ export const SHEET_IDS = {
   push: 107,
   ustawienia: 108,
   zgloszenia: 109,
+  osoby: 110,
 } as const satisfies Record<keyof typeof SHEETS, number>;
 
 export const SEED_PROJECTS = ["DA26", "JWK26", "TWE26"] as const;
@@ -25,6 +26,7 @@ const TABLE_NAMES: Partial<Record<TabKey, string>> = {
   firmy: "Firmy",
   projekty: "Projekty",
   kontakty: "Kontakty",
+  osoby: "Osoby",
   dostep: "Dostep",
 };
 
@@ -55,7 +57,7 @@ const COLUMN_TYPES: Partial<Record<TabKey, Record<string, sheets_v4.Schema$Table
   dostep: { role: dropdown(["edytor", "admin", "zablokowany"]) },
 };
 
-function tableRequest(tab: TabKey): Request {
+export function tableRequest(tab: TabKey): Request {
   return {
     addTable: {
       table: {
@@ -83,7 +85,7 @@ function tableRequest(tab: TabKey): Request {
   };
 }
 
-function rangeValidation(tab: TabKey, key: string, formula: string): Request {
+export function rangeValidation(tab: TabKey, key: string, formula: string): Request {
   const col = colIndex(tab, key);
   return {
     setDataValidation: {
@@ -115,7 +117,7 @@ export function filterViewRequest(acronym: string): Request {
   };
 }
 
-function addSheetRequest(tab: keyof typeof SHEETS, index: number): Request {
+export function addSheetRequest(tab: keyof typeof SHEETS, index: number): Request {
   const columns = tab === "instrukcja" ? 2 : HEADERS[tab].length;
   return {
     addSheet: {
@@ -185,7 +187,8 @@ export function buildSetupRequests(opts: SetupOptions): Request[] {
 
   tabs.forEach((tab, index) => requests.push(addSheetRequest(tab, index)));
 
-  for (const tab of ["firmy", "projekty", "kontakty", "dostep"] as const) requests.push(tableRequest(tab));
+  for (const tab of ["firmy", "projekty", "kontakty", "osoby", "dostep"] as const) requests.push(tableRequest(tab));
+  requests.push(rangeValidation("osoby", "company", "=Firmy!$B$2:$B"));
 
   requests.push(rangeValidation("kontakty", "company", "=Firmy!$B$2:$B"));
   requests.push(rangeValidation("kontakty", "project", "=Projekty!$A$2:$A"));

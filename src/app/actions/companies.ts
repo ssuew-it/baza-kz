@@ -9,7 +9,8 @@ import { setProposalStatus } from "@/lib/proposals";
 import { afterCompanyCreated } from "@/lib/push/hooks";
 import { appendRow, readTab } from "@/lib/sheets/client";
 import { getSnapshot, invalidateSnapshot } from "@/lib/sheets/snapshot";
-import { validateCompany } from "@/lib/validation";
+import { savePersons } from "@/lib/persons";
+import { validateCompany, validatePersons } from "@/lib/validation";
 import { editorOrError, renameInColumn, stamp, updateById, formValues, type FormState } from "@/lib/writes";
 
 export async function saveCompany(ref: string | null, _prev: FormState, fd: FormData): Promise<FormState> {
@@ -23,7 +24,16 @@ export async function saveCompany(ref: string | null, _prev: FormState, fd: Form
   if (ref && !existing) return { message: "Tej firmy nie ma już w bazie. Odśwież stronę." };
 
   const v = validateCompany(fd, s, { currentName: existing?.name });
-  if (!v.ok) return { errors: v.errors, values: formValues(fd) };
+  const people = validatePersons(fd);
+  if (!v.ok || !people.ok) {
+    // Repeated person fields do not fit the flat values map; they travel as JSON for the re-render.
+    const persons = ["id", "name", "role", "email", "phone", "notes"].map((k) => fd.getAll(`person.${k}`).map(String));
+    const rows = persons[1].map((_, i) => Object.fromEntries(["id", "name", "role", "email", "phone", "notes"].map((k, j) => [k, persons[j][i] ?? ""])));
+    return {
+      errors: { ...(v.ok ? {} : v.errors), ...(people.ok ? {} : people.errors) },
+      values: { ...formValues(fd), persons: JSON.stringify(rows) },
+    };
+  }
 
   let id: string;
   if (!existing) {
@@ -33,6 +43,7 @@ export async function saveCompany(ref: string | null, _prev: FormState, fd: Form
     // Invalidate first: a retry after a later failure must see the new row (no duplicate company).
     invalidateSnapshot();
     await appendLog(user.email, "zapis_firmy", `${id} (nowa)`).catch(() => undefined);
+    await savePersons(v.data.name, people.data, user);
     await afterCompanyCreated({ ...v.data, id }, user.email);
     const proposalId = String(fd.get("proposalId") ?? "");
     if (/^Z-\d+$/.test(proposalId)) {
@@ -46,7 +57,9 @@ export async function saveCompany(ref: string | null, _prev: FormState, fd: Form
     if (!found) return { message: "Nie znaleziono wiersza tej firmy w arkuszu. Odśwież stronę i spróbuj ponownie." };
     if (v.data.name !== existing.name) {
       await renameInColumn("kontakty", "company", existing.name, v.data.name);
+      await renameInColumn("osoby", "company", existing.name, v.data.name);
     }
+    await savePersons(v.data.name, people.data, user);
     await appendLog(user.email, "zapis_firmy", id);
     invalidateSnapshot();
   }

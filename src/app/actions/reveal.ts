@@ -4,13 +4,23 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { roleAtLeast } from "@/lib/auth/domain";
 import { currentUser } from "@/lib/auth/session";
+import { personKey, personsOf } from "@/lib/domain/persons";
 import { companyByRef, contactByRef, contactRef } from "@/lib/domain/queries";
 import { appendLog, readLog } from "@/lib/log";
 import { REVEAL_ACTION, revealLimit, revealPosition } from "@/lib/reveal";
 import { getSnapshot } from "@/lib/sheets/snapshot";
 
 export type RevealResult =
-  | { ok: true; email?: string; phone?: string; otherContacts?: string; usedContact?: string; stamp: string }
+  | {
+      ok: true;
+      email?: string;
+      phone?: string;
+      otherContacts?: string;
+      usedContact?: string;
+      /** Contact details of the company's people, keyed like PublicPerson.id. */
+      persons?: { key: string; email: string; phone: string; notes: string }[];
+      stamp: string;
+    }
   | { ok: false; error: "limit" | "brak"; limit?: number };
 
 const input = z.union([z.object({ companyRef: z.string().min(1).max(300) }), z.object({ contactRef: z.string().min(1).max(60) })]);
@@ -29,7 +39,8 @@ export async function revealContact(raw: unknown): Promise<RevealResult> {
     const company = companyByRef(s, parsed.data.companyRef);
     if (!company || company.archived) return { ok: false, error: "brak" };
     objectId = company.id || company.name;
-    result = { ok: true, email: company.email, phone: company.phone, otherContacts: company.otherContacts, stamp: "" };
+    const persons = personsOf(s, company).map((p) => ({ key: personKey(p), email: p.email, phone: p.phone, notes: p.notes }));
+    result = { ok: true, email: company.email, phone: company.phone, otherContacts: company.otherContacts, persons, stamp: "" };
   } else {
     const contact = contactByRef(s.contacts, parsed.data.contactRef);
     if (!contact) return { ok: false, error: "brak" };

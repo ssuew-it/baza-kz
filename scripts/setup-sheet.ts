@@ -7,7 +7,7 @@ import { existsSync } from "node:fs";
 import { sheets } from "@googleapis/sheets";
 import { JWT } from "google-auth-library";
 import { parseEnv } from "../src/lib/env";
-import { HEADERS, SHEETS, type TabKey } from "../src/lib/sheets/schema";
+import { GENERAL_PROJECT, HEADERS, SHEETS, type TabKey } from "../src/lib/sheets/schema";
 import { buildSetupRequests, SEED_PROJECTS } from "../src/lib/sheets/setup-requests";
 import { INSTRUCTION_ROWS } from "../src/lib/sheets/instructions";
 
@@ -61,7 +61,7 @@ async function main() {
       valueInputOption: "RAW",
       data: [
         ...headerData,
-        { range: range("projekty", "A2"), values: SEED_PROJECTS.map((p) => [p, "", "2026/27", "", "", false]) },
+        { range: range("projekty", "A2"), values: [...SEED_PROJECTS.map((p) => [p, "", "2026/27", "", "", false]), [GENERAL_PROJECT.acronym, GENERAL_PROJECT.fullName, "", "", "", false]] },
         { range: range("dostep", "A2"), values: adminEmails.map((m) => [m, "admin", ""]) },
         { range: range("ustawienia", "A2"), values: [["limit_odsloniec", "20"], ["mail_stopka", ""]] },
         { range: range("instrukcja", "A1"), values: INSTRUCTION_ROWS },

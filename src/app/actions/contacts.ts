@@ -8,6 +8,7 @@ import { appendLog } from "@/lib/log";
 import { appendRow, readTab, updateCells } from "@/lib/sheets/client";
 import { parseContacts } from "@/lib/sheets/parse";
 import { getSnapshot, invalidateSnapshot } from "@/lib/sheets/snapshot";
+import { GENERAL_PROJECT } from "@/lib/sheets/schema";
 import { validateContact } from "@/lib/validation";
 import { editorOrError, stamp, formValues, type FormState } from "@/lib/writes";
 
@@ -24,6 +25,14 @@ export async function saveContact(ref: string | null, _prev: FormState, fd: Form
 
   const v = validateContact(fd, s);
   if (!v.ok) return { errors: v.errors, values: formValues(fd) };
+
+  // „Samorząd” must exist in Projekty, or the sheet's own dropdown check flags the row.
+  if (v.data.project === GENERAL_PROJECT.acronym && !s.projects.some((p) => p.acronym === GENERAL_PROJECT.acronym)) {
+    const projekty = await readTab("projekty");
+    if (!columnOf("projekty", projekty, "acronym")?.cells.includes(GENERAL_PROJECT.acronym)) {
+      await appendRow("projekty", toRow("projekty", { acronym: GENERAL_PROJECT.acronym, fullName: GENERAL_PROJECT.fullName, archived: false }, projekty[0] ?? []));
+    }
+  }
 
   if (ref === null) {
     const sheet = await readTab("kontakty");

@@ -70,8 +70,9 @@ describe("proposalToCompanyValues", () => {
       row({ id: "Z-0004", company: "Odra Energia", industry: "energetyka", contactPerson: "Jan Nowak", contact: "jan@odra.pl", project: "DA26", note: "Znam ich z targów", author: "ala@samorzad.ue.wroc.pl" }),
     ]);
     const v = proposalToCompanyValues(p);
-    expect(v).toMatchObject({ name: "Odra Energia", industry: "energetyka", contactPerson: "Jan Nowak", otherContacts: "jan@odra.pl", longTerm: false, learners: [] });
-    expect(v.notes).toBe("Zgłoszenie Z-0004 od ala@samorzad.ue.wroc.pl (projekt DA26): Znam ich z targów");
+    expect(v.company).toMatchObject({ name: "Odra Energia", industry: "energetyka", longTerm: false, learners: [] });
+    expect(v.persons[0]).toMatchObject({ name: "Jan Nowak", email: "jan@odra.pl" });
+    expect(v.company.notes).toBe("Zgłoszenie Z-0004 od ala@samorzad.ue.wroc.pl (projekt DA26): Znam ich z targów");
   });
 });
 
