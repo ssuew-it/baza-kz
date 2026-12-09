@@ -2,8 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ActiveTabBar, ActiveTopNav } from "@/components/ActiveNav";
 import { TabBar, TopNav } from "@/components/Nav";
+import { TiltLayer } from "@/components/TiltLayer";
 import { UserBadge } from "@/components/UserBadge";
-import { Watermark } from "@/components/Watermark";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -29,11 +29,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           Dostęp do bazy jest logowany. Dane służą do pracy w Samorządzie — nie kopiuj ich poza bazę.
         </p>
       </main>
+      <TiltLayer />
       <Suspense fallback={<TabBar pathname="" />}>
         <ActiveTabBar />
-      </Suspense>
-      <Suspense fallback={null}>
-        <Watermark />
       </Suspense>
     </div>
   );

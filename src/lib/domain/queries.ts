@@ -7,6 +7,11 @@ export function activeCompanies(s: Snapshot): Company[] {
   return s.companies.filter((c) => !c.archived).sort(byName);
 }
 
+/** Baza KZ = companies contacted at projects; long-term partners live in their own section and are not counted here. */
+export function baseCompanies(s: Snapshot): Company[] {
+  return activeCompanies(s).filter((c) => !c.longTerm);
+}
+
 export function longTermCompanies(s: Snapshot): Company[] {
   return activeCompanies(s).filter((c) => c.longTerm);
 }
@@ -60,7 +65,7 @@ export function companyProjects(s: Snapshot, company: Company): string[] {
 
 export function searchCompanies(s: Snapshot, q: string): Company[] {
   const query = normName(q);
-  const active = activeCompanies(s);
+  const active = baseCompanies(s);
   if (!query) return active;
   return active.filter(
     (c) =>

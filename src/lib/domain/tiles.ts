@@ -1,6 +1,6 @@
 import type { Snapshot, StatusValue } from "@/lib/sheets/schema";
 import { normName } from "./ids";
-import { activeCompanies, companyProjects, companyRef, latestStatuses } from "./queries";
+import { activeCompanies, baseCompanies, companyProjects, companyRef, latestStatuses, longTermCompanies } from "./queries";
 
 /** The only company data sent to the browser for lists — no contact details. */
 export type CompanyTile = {
@@ -15,8 +15,9 @@ export type CompanyTile = {
   projects: string[];
 };
 
-export function toTiles(s: Snapshot): CompanyTile[] {
-  return activeCompanies(s).map((c) => {
+export function toTiles(s: Snapshot, scope: "all" | "base" | "longTerm" = "all"): CompanyTile[] {
+  const companies = scope === "base" ? baseCompanies(s) : scope === "longTerm" ? longTermCompanies(s) : activeCompanies(s);
+  return companies.map((c) => {
     const ref = companyRef(c);
     return {
       ref,

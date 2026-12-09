@@ -9,7 +9,7 @@ import { StatusDots } from "./Status";
 
 export function Tile({ tile, showPeople }: { tile: CompanyTile; showPeople?: boolean }) {
   return (
-    <Link href={`/firma/${encodeURIComponent(tile.ref)}`} className="tile card">
+    <Link href={`/firma/${encodeURIComponent(tile.ref)}`} className="tile card" data-tilt="">
       <CompanyLogo name={tile.name} src={tile.logoUrl} />
       <div>
         <div className="tile-name">{tile.name}</div>

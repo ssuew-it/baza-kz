@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Building2, ChevronRight, Handshake } from "lucide-react";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth/session";
-import { activeCompanies, longTermCompanies } from "@/lib/domain/queries";
+import { baseCompanies, longTermCompanies } from "@/lib/domain/queries";
 import { getSnapshot } from "@/lib/sheets/snapshot";
 
 const greeting = () => {
@@ -22,7 +22,7 @@ async function Greeting() {
 async function Count({ kind }: { kind: "long" | "all" }) {
   await requireUser(); // keeps this dynamic: never prerender sheet data into the static shell
   const s = await getSnapshot();
-  return <>{kind === "long" ? longTermCompanies(s).length : activeCompanies(s).length}</>;
+  return <>{kind === "long" ? longTermCompanies(s).length : baseCompanies(s).length}</>;
 }
 
 export default function StartPage() {
@@ -38,7 +38,7 @@ export default function StartPage() {
       </header>
 
       <div className="feature-grid">
-        <Link href="/dlugoterminowe" className="feature card feature-accent">
+        <Link href="/dlugoterminowe" className="feature card feature-accent" data-tilt="">
           <div className="feature-top">
             <span className="app-icon">
               <Handshake aria-hidden="true" />
@@ -59,7 +59,7 @@ export default function StartPage() {
           </div>
         </Link>
 
-        <Link href="/baza" className="feature card">
+        <Link href="/baza" className="feature card" data-tilt="">
           <div className="feature-top">
             <span className="app-icon">
               <Building2 aria-hidden="true" />

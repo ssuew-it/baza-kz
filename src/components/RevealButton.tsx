@@ -38,6 +38,7 @@ export function RevealButton({ align = "end", ...target }: Props) {
     return (
       <span className="sensitive reveal-values" style={{ justifyItems: align }}>
         {lines.length > 0 ? lines : <span>Brak danych w bazie.</span>}
+        <span className="reveal-stamp">{result.stamp}</span>
       </span>
     );
   }

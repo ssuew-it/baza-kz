@@ -28,7 +28,7 @@ async function Base() {
         </div>
       )}
       {user.role === "admin" && <OrphanWarning snapshot={s} />}
-      <SearchableTiles tiles={toTiles(s)} />
+      <SearchableTiles tiles={toTiles(s, "base")} />
       <p className="page-foot footnote">
         Baza jest stale rozszerzana.
         {footerMail && (

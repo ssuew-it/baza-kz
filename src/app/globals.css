@@ -105,6 +105,7 @@ body {
   letter-spacing: -0.012em;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  font-optical-sizing: auto;
 }
 a {
   color: inherit;
@@ -138,6 +139,7 @@ a.link:hover {
   position: fixed;
   inset: 0;
   z-index: -1;
+  overflow: hidden;
   pointer-events: none;
   background:
     radial-gradient(60vmax 50vmax at 8% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 62%),
@@ -490,24 +492,20 @@ a.link:hover {
   }
 }
 
-/* ── Watermark ──────────────────────────────────────────────────── */
-.watermark {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  background-repeat: repeat;
-  opacity: 0.06;
+/* Brand mark: one very faint sygnet, anchored bottom-right, never moving. */
+.ambient-mark {
+  position: absolute;
+  right: -6vmax;
+  bottom: -10vmax;
+  width: min(62vmax, 760px);
+  height: auto;
+  opacity: 0.045;
+  user-select: none;
 }
 @media (prefers-color-scheme: dark) {
-  .watermark {
-    opacity: 0.09;
-    filter: invert(1);
-  }
-}
-@media print {
-  .watermark {
-    opacity: 0.25;
+  .ambient-mark {
+    opacity: 0.07;
+    filter: brightness(1.6);
   }
 }
 
@@ -534,14 +532,6 @@ a.link:hover {
   transition:
     transform 320ms var(--ease),
     box-shadow 320ms var(--ease);
-}
-.feature:hover {
-  transform: translateY(-3px);
-  box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow-md);
-}
-.feature:active {
-  transform: scale(0.985);
-  transition-duration: 100ms;
 }
 .feature-accent {
   background: linear-gradient(160deg, #4a66ff 0%, #2c4bff 45%, #1a2fb8 100%);
@@ -674,14 +664,6 @@ a.link:hover {
   transition:
     transform 300ms var(--ease),
     box-shadow 300ms var(--ease);
-}
-.tile:hover {
-  transform: translateY(-2px);
-  box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow-md);
-}
-.tile:active {
-  transform: scale(0.97);
-  transition-duration: 100ms;
 }
 .tile-name {
   font: 600 1.0625rem/1.25 var(--font-display);
@@ -1080,6 +1062,11 @@ a.link:hover {
   gap: 2px;
   justify-items: end;
 }
+.reveal-stamp {
+  margin-top: 4px;
+  font-size: 0.6875rem;
+  color: var(--label-3);
+}
 .reveal-values a {
   color: var(--accent);
   font-weight: 500;
@@ -1410,3 +1397,46 @@ a.link:hover {
   }
 }
 
+
+/* ── Signature: tvOS-style focus parallax with a specular highlight ── */
+[data-tilt] {
+  --rx: 0deg;
+  --ry: 0deg;
+  position: relative;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition:
+    transform 600ms var(--ease),
+    box-shadow 400ms var(--ease);
+}
+[data-tilt]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(120% 90% at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.38), transparent 46%);
+  mix-blend-mode: soft-light;
+  transition: opacity 400ms var(--ease);
+}
+[data-tilt][data-tilting] {
+  transition:
+    transform 120ms linear,
+    box-shadow 400ms var(--ease);
+  box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow-lg);
+}
+[data-tilt][data-tilting]::after {
+  opacity: 1;
+}
+[data-tilt]:active {
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(0.975);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-tilt] {
+    transform: none !important;
+  }
+  [data-tilt]::after {
+    display: none;
+  }
+}

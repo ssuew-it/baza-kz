@@ -10,7 +10,7 @@ import { REVEAL_ACTION, revealLimit, revealPosition } from "@/lib/reveal";
 import { getSnapshot } from "@/lib/sheets/snapshot";
 
 export type RevealResult =
-  | { ok: true; email?: string; phone?: string; otherContacts?: string; usedContact?: string }
+  | { ok: true; email?: string; phone?: string; otherContacts?: string; usedContact?: string; stamp: string }
   | { ok: false; error: "limit" | "brak"; limit?: number };
 
 const input = z.union([z.object({ companyRef: z.string().min(1).max(300) }), z.object({ contactRef: z.string().min(1).max(60) })]);
@@ -29,12 +29,12 @@ export async function revealContact(raw: unknown): Promise<RevealResult> {
     const company = companyByRef(s, parsed.data.companyRef);
     if (!company || company.archived) return { ok: false, error: "brak" };
     objectId = company.id || company.name;
-    result = { ok: true, email: company.email, phone: company.phone, otherContacts: company.otherContacts };
+    result = { ok: true, email: company.email, phone: company.phone, otherContacts: company.otherContacts, stamp: "" };
   } else {
     const contact = contactByRef(s.contacts, parsed.data.contactRef);
     if (!contact) return { ok: false, error: "brak" };
     objectId = contactRef(contact);
-    result = { ok: true, usedContact: contact.usedContact };
+    result = { ok: true, usedContact: contact.usedContact, stamp: "" };
   }
 
   // Log first, then count up to our own entry: parallel requests cannot all slip under the limit.
@@ -45,5 +45,6 @@ export async function revealContact(raw: unknown): Promise<RevealResult> {
     const position = revealPosition(await readLog(), user.email, new Date(), nonce);
     if (position > limit) return { ok: false, error: "limit", limit };
   }
-  return result;
+  const when = new Intl.DateTimeFormat("pl-PL", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Warsaw" }).format(new Date());
+  return { ...result, stamp: `Odsłonięte przez ${user.name} · ${when}` };
 }

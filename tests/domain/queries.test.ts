@@ -38,7 +38,7 @@ describe("searchCompanies", () => {
     expect(searchCompanies(s, "gastro").map((c) => c.name)).toEqual(["Firma Bez ID"]);
   });
   it("returns all active companies alphabetically for empty query", () => {
-    expect(searchCompanies(s, "  ").map((c) => c.name)).toEqual(["Bank Długi", "Firma Bez ID", "ORLEN S.A."]);
+    expect(searchCompanies(s, "  ").map((c) => c.name)).toEqual(["Firma Bez ID", "ORLEN S.A."]);
   });
   it("never returns archived companies", () => {
     expect(searchCompanies(s, "stara")).toEqual([]);

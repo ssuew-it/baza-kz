@@ -3,7 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 
 // Apple devices render SF Pro (system font); Inter is the fallback elsewhere.
-const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
+const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap", axes: ["opsz"] });
 
 export const metadata: Metadata = {
   title: "Baza KZ",
@@ -26,7 +26,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pl" className={inter.variable}>
       <body>
-        <div className="ambient" aria-hidden="true" />
+        <div className="ambient" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="ambient-mark" src="/brand/sygnet.svg" alt="" />
+        </div>
         {children}
       </body>
     </html>

@@ -8,7 +8,7 @@ import { getSnapshot } from "@/lib/sheets/snapshot";
 
 async function LongTerm() {
   await requireUser();
-  const tiles = toTiles(await getSnapshot()).filter((t) => t.longTerm);
+  const tiles = toTiles(await getSnapshot(), "longTerm");
   if (tiles.length === 0) {
     return (
       <div className="empty card">

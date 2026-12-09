@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fixture as s } from "../fixtures/snapshot";
 import { filterTiles, toTiles } from "@/lib/domain/tiles";
+import { searchCompanies } from "@/lib/domain/queries";
 
 describe("toTiles", () => {
   const tiles = toTiles(s);
@@ -35,5 +36,16 @@ describe("filterTiles", () => {
   });
   it("returns everything for a blank query", () => {
     expect(filterTiles(tiles, " ")).toHaveLength(tiles.length);
+  });
+});
+
+import { baseCompanies } from "@/lib/domain/queries";
+
+describe("Baza KZ excludes long-term partners", () => {
+  it("baseCompanies leaves out long-term and archived companies", () => {
+    expect(baseCompanies(s).map((c) => c.name)).toEqual(["Firma Bez ID", "ORLEN S.A."]);
+  });
+  it("searchCompanies never returns a long-term partner", () => {
+    expect(searchCompanies(s, "bank")).toEqual([]);
   });
 });
