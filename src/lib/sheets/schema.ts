@@ -161,7 +161,7 @@ export type LogEntry = { time: Date; email: string; action: string; object: stri
 export type PushEntry = {
   rowNumber: number;
   email: string;
-  subscription: { endpoint: string; keys?: { p256dh: string; auth: string } };
+  subscription: { endpoint: string; keys: { p256dh: string; auth: string } };
   kinds: string[];
   createdAt: string;
 };

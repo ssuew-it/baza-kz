@@ -13,6 +13,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Start", icon: "home" },
   { href: "/baza", label: "Baza KZ", icon: "baza" },
   { href: "/dlugoterminowe", label: "Długoterminowe", icon: "dlugo" },
+  { href: "/ustawienia", label: "Ustawienia", icon: "ustawienia" },
 ];
 
 function isActive(pathname: string, href: string) {

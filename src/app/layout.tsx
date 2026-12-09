@@ -14,6 +14,9 @@ export const metadata: Metadata = {
   title: "Baza KZ",
   description: "Baza kontaktów zewnętrznych Samorządu Studenckiego UEW",
   robots: { index: false, follow: false },
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Baza KZ", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

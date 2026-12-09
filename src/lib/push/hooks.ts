@@ -1,5 +1,12 @@
 import "server-only";
 import type { CompanyInput } from "@/lib/validation";
+import { notify } from "./send";
 
-/** Called after a company is created from the app. Filled in by the push module. */
-export async function afterCompanyCreated(_company: CompanyInput & { id: string }, _authorEmail: string): Promise<void> {}
+/** Called after a company is created from the app. */
+export async function afterCompanyCreated(company: CompanyInput & { id: string }, authorEmail: string): Promise<void> {
+  await notify(
+    "nowy_partner",
+    { title: "Nowy partner w Bazie KZ", body: company.name, url: `/firma/${encodeURIComponent(company.id)}` },
+    { excludeEmail: authorEmail },
+  );
+}
