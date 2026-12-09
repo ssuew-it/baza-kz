@@ -1,0 +1,175 @@
+/** Contract between the Google Sheet and the app. Header texts must match the sheet exactly. */
+
+export const SHEETS = {
+  firmy: "Firmy",
+  projekty: "Projekty",
+  kontakty: "Kontakty",
+  dostep: "Dostęp",
+  instrukcja: "Instrukcja",
+  dziennik: "_Dziennik",
+  push: "_Push",
+  ustawienia: "_Ustawienia",
+} as const;
+
+export type TabKey = Exclude<keyof typeof SHEETS, "instrukcja">;
+
+type Column = { key: string; header: string };
+const cols = <const T extends readonly Column[]>(c: T) => c;
+
+export const HEADERS = {
+  firmy: cols([
+    { key: "id", header: "ID" },
+    { key: "name", header: "Nazwa" },
+    { key: "industry", header: "Branża" },
+    { key: "logo", header: "Logo" },
+    { key: "website", header: "Strona www" },
+    { key: "contactPerson", header: "Osoba kontaktowa" },
+    { key: "email", header: "Mail" },
+    { key: "phone", header: "Telefon" },
+    { key: "otherContacts", header: "Inne kontakty" },
+    { key: "mediapack", header: "Mediapack" },
+    { key: "longTerm", header: "Długoterminowa" },
+    { key: "caretaker", header: "Opiekun" },
+    { key: "learners", header: "Uczący się" },
+    { key: "brandGuidelines", header: "Wytyczne wizerunkowe" },
+    { key: "notes", header: "Notatki" },
+    { key: "archived", header: "Zarchiwizowana" },
+    { key: "updatedAt", header: "Zmieniono" },
+    { key: "updatedBy", header: "Zmienił" },
+  ]),
+  projekty: cols([
+    { key: "acronym", header: "Akronim" },
+    { key: "fullName", header: "Pełna nazwa" },
+    { key: "academicYear", header: "Rok akademicki" },
+    { key: "term", header: "Termin" },
+    { key: "coordinator", header: "Koordynator" },
+    { key: "archived", header: "Zarchiwizowana" },
+  ]),
+  kontakty: cols([
+    { key: "id", header: "ID" },
+    { key: "company", header: "Firma" },
+    { key: "project", header: "Projekt" },
+    { key: "date", header: "Data kontaktu" },
+    { key: "contactedBy", header: "Kto kontaktował" },
+    { key: "status", header: "Status" },
+    { key: "usedContact", header: "Kontakt użyty" },
+    { key: "cooperationType", header: "Rodzaj współpracy" },
+    { key: "value", header: "Wartość współpracy" },
+    { key: "benefits", header: "Świadczenia" },
+    { key: "interests", header: "Co ich interesuje" },
+    { key: "concerns", header: "Wątpliwości" },
+    { key: "afterNotes", header: "Informacja po współpracy" },
+    { key: "updatedAt", header: "Zmieniono" },
+    { key: "updatedBy", header: "Zmienił" },
+  ]),
+  dostep: cols([
+    { key: "email", header: "Mail" },
+    { key: "role", header: "Rola" },
+    { key: "notes", header: "Uwagi" },
+  ]),
+  dziennik: cols([
+    { key: "time", header: "Czas" },
+    { key: "email", header: "Mail" },
+    { key: "action", header: "Akcja" },
+    { key: "object", header: "Obiekt" },
+  ]),
+  push: cols([
+    { key: "email", header: "Mail" },
+    { key: "subscription", header: "Subskrypcja" },
+    { key: "kinds", header: "Rodzaje" },
+    { key: "createdAt", header: "Utworzono" },
+  ]),
+  ustawienia: cols([
+    { key: "key", header: "Klucz" },
+    { key: "value", header: "Wartość" },
+  ]),
+} as const satisfies Record<TabKey, readonly Column[]>;
+
+export const STATUSES = [
+  { value: "Udana współpraca", color: "#B6D7A8", description: "Partner dogadany, współpraca przebiegła bez zarzutów" },
+  { value: "Brak odpowiedzi", color: "#8E7CC3", description: "Brak odpowiedzi" },
+  { value: "Zainteresowany – nie na teraz", color: "#FFD966", description: "Wstępnie zainteresowani, ale teraz brak pieniędzy/czasu/możliwości" },
+  { value: "Nie jest zainteresowany", color: "#EA9999", description: "Partner odpowiedział, ale nie jest zainteresowany na ten moment" },
+  { value: "BARDZO nie zainteresowany", color: "#FF0000", description: "Partner odpowiedział – nie dzwonić, bardzo niezainteresowany" },
+] as const;
+
+export type StatusValue = (typeof STATUSES)[number]["value"];
+
+export const UNKNOWN_STATUS = { value: null, color: "#BDBDBD", label: "Nieznany status" } as const;
+
+export const COOPERATION_TYPES = ["finansowa", "barterowa", "barterowo-finansowa"] as const;
+
+export const ROLES = ["przegladajacy", "edytor", "admin"] as const;
+export type Role = (typeof ROLES)[number];
+
+export type Company = {
+  rowNumber: number;
+  id: string;
+  name: string;
+  industry: string;
+  logo: string;
+  website: string;
+  contactPerson: string;
+  email: string;
+  phone: string;
+  otherContacts: string;
+  mediapack: string;
+  longTerm: boolean;
+  caretaker: string;
+  learners: string[];
+  brandGuidelines: string;
+  notes: string;
+  archived: boolean;
+  updatedAt: string;
+  updatedBy: string;
+};
+
+export type Project = {
+  rowNumber: number;
+  acronym: string;
+  fullName: string;
+  academicYear: string;
+  term: string;
+  coordinator: string;
+  archived: boolean;
+};
+
+export type Contact = {
+  rowNumber: number;
+  id: string;
+  company: string;
+  project: string;
+  date: string;
+  contactedBy: string;
+  status: StatusValue | null;
+  statusRaw: string;
+  usedContact: string;
+  cooperationType: string;
+  value: string;
+  benefits: string;
+  interests: string;
+  concerns: string;
+  afterNotes: string;
+  updatedAt: string;
+  updatedBy: string;
+};
+
+export type AccessEntry = { email: string; role: Exclude<Role, "przegladajacy"> };
+
+export type LogEntry = { time: Date; email: string; action: string; object: string };
+
+export type PushEntry = {
+  rowNumber: number;
+  email: string;
+  subscription: { endpoint: string; keys?: { p256dh: string; auth: string } };
+  kinds: string[];
+  createdAt: string;
+};
+
+export type Snapshot = {
+  companies: Company[];
+  projects: Project[];
+  contacts: Contact[];
+  access: AccessEntry[];
+  settings: Record<string, string>;
+};
