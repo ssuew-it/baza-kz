@@ -54,3 +54,10 @@ export async function requireEditorPage(): Promise<SessionUser> {
   if (!roleAtLeast(user.role, "edytor")) redirect("/");
   return user;
 }
+
+/** For admin-only pages: everyone else is sent back to the start page. */
+export async function requireAdminPage(): Promise<SessionUser> {
+  const user = await requireUser();
+  if (user.role !== "admin") redirect("/");
+  return user;
+}

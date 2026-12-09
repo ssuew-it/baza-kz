@@ -16,6 +16,7 @@ function isActive(pathname: string, href: string) {
   if (href === "/baza") {
     return ["/baza", "/firma", "/kontakt", "/projekt", "/zgloszenia"].some((p) => pathname.startsWith(p));
   }
+  if (href === "/ustawienia") return ["/ustawienia", "/dziennik"].some((p) => pathname.startsWith(p));
   return pathname.startsWith(href);
 }
 

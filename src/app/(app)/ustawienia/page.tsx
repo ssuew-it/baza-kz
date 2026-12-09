@@ -1,4 +1,5 @@
-import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, LogOut, ScrollText } from "lucide-react";
 import { Suspense } from "react";
 import { signOut } from "@/auth";
 import { PushSettings } from "@/components/PushSettings";
@@ -37,6 +38,21 @@ async function Settings() {
         </div>
         <p className="group-foot">{role.text}</p>
       </section>
+
+      {user.role === "admin" && (
+        <section className="group">
+          <h2 className="group-title">Administracja</h2>
+          <div className="group-body card">
+            <Link href="/dziennik" className="row link-row">
+              <ScrollText size={20} style={{ color: "var(--accent)" }} aria-hidden="true" />
+              <span className="row-label" style={{ flex: 1, color: "var(--label)" }}>
+                Dziennik odsłonięć i zmian
+              </span>
+              <ChevronRight size={18} style={{ color: "var(--label-3)" }} aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+      )}
 
       <section className="group">
         <h2 className="group-title">Powiadomienia na tym urządzeniu</h2>
