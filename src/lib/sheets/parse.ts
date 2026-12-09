@@ -128,7 +128,8 @@ export function parseAccess(values: string[][]): AccessEntry[] {
   const entries: AccessEntry[] = [];
   for (const r of parseTable(values, "dostep")) {
     const role = r.role.toLowerCase();
-    if (!r.email || role === "przegladajacy" || !(ROLES as readonly string[]).includes(role)) continue;
+    const known = role === "zablokowany" || (role !== "przegladajacy" && (ROLES as readonly string[]).includes(role));
+    if (!r.email || !known) continue;
     entries.push({ email: r.email.toLowerCase(), role: role as AccessEntry["role"] });
   }
   return entries;

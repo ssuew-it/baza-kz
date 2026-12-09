@@ -33,3 +33,13 @@ describe("requireRole", () => {
     await expect(requireRole("admin")).resolves.toMatchObject({ role: "admin" });
   });
 });
+
+describe("blocked accounts", () => {
+  it("treats a user with role zablokowany in Dostęp as signed out", async () => {
+    fixture.access.push({ email: "byly@samorzad.ue.wroc.pl", role: "zablokowany" });
+    asUser("byly@samorzad.ue.wroc.pl");
+    const { currentUser } = await import("@/lib/auth/session");
+    await expect(currentUser()).resolves.toBeNull();
+    fixture.access.pop();
+  });
+});

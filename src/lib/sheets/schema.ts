@@ -154,7 +154,8 @@ export type Contact = {
   updatedBy: string;
 };
 
-export type AccessEntry = { email: string; role: Exclude<Role, "przegladajacy"> };
+/** `zablokowany` revokes access for someone who left, even if their Google account still works. */
+export type AccessEntry = { email: string; role: Exclude<Role, "przegladajacy"> | "zablokowany" };
 
 export type LogEntry = { time: Date; email: string; action: string; object: string };
 

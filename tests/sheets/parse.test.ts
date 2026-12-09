@@ -94,6 +94,12 @@ describe("parseAccess", () => {
     expect(access).toEqual([{ email: "ania@samorzad.ue.wroc.pl", role: "edytor" }]);
   });
 
+  it("keeps blocked accounts", () => {
+    expect(parseAccess([["Mail", "Rola"], ["Byly@samorzad.ue.wroc.pl", "Zablokowany"]])).toEqual([
+      { email: "byly@samorzad.ue.wroc.pl", role: "zablokowany" },
+    ]);
+  });
+
   it("drops rows with an unknown role", () => {
     expect(parseAccess([["Mail", "Rola"], ["x@samorzad.ue.wroc.pl", "szef"]])).toEqual([]);
   });

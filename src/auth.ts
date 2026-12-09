@@ -6,7 +6,7 @@ const domain = process.env.ALLOWED_DOMAIN || "samorzad.ue.wroc.pl";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
-  session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 14 },
+  session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 7 },
   pages: { signIn: "/login", error: "/login" },
   providers: [
     Google({

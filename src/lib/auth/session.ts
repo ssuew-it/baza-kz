@@ -7,7 +7,7 @@ import { auth } from "@/auth";
 import { env } from "@/lib/env";
 import { getSnapshot } from "@/lib/sheets/snapshot";
 import type { Role } from "@/lib/sheets/schema";
-import { getRole, isAllowedEmail, roleAtLeast } from "./domain";
+import { getRole, isAllowedEmail, isBlocked, roleAtLeast } from "./domain";
 
 export type SessionUser = { email: string; name: string; image?: string; role: Role };
 
@@ -21,6 +21,7 @@ export const currentUser = cache(async (): Promise<SessionUser | null> => {
   const email = session?.user?.email?.toLowerCase();
   if (!email || !isAllowedEmail(email, true, env.ALLOWED_DOMAIN)) return null;
   const snapshot = await getSnapshot();
+  if (isBlocked(email, snapshot.access)) return null;
   return {
     email,
     name: session?.user?.name ?? email,

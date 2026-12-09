@@ -51,7 +51,7 @@ const COLUMN_TYPES: Partial<Record<TabKey, Record<string, sheets_v4.Schema$Table
     status: dropdown(STATUSES.map((s) => s.value)),
     cooperationType: dropdown(COOPERATION_TYPES),
   },
-  dostep: { role: dropdown(["edytor", "admin"]) },
+  dostep: { role: dropdown(["edytor", "admin", "zablokowany"]) },
 };
 
 function tableRequest(tab: TabKey): Request {

@@ -11,7 +11,7 @@ export const INSTRUCTION_ROWS: string[][] = [
   ["Widoki filtrów", "Dane → Widoki filtrów → „tylko <AKRONIM>” pokazuje kontakty jednego projektu."],
   ["Zmiana nazwy firmy", "Najlepiej w aplikacji (zaktualizuje też kontakty). Jeśli zmieniasz ręcznie — popraw nazwę również we wszystkich jej wierszach w zakładce Kontakty."],
   ["Usuwanie", "Zamiast usuwać, zaznacz „Zarchiwizowana” — firma/projekt zniknie z aplikacji, a dane zostaną."],
-  ["Dostęp", "Każdy z domeny @samorzad.ue.wroc.pl może przeglądać bazę. Edytorów i adminów wpisuje admin w zakładce Dostęp."],
+  ["Dostęp", "Każdy z domeny @samorzad.ue.wroc.pl może przeglądać bazę. Edytorów i adminów wpisuje admin w zakładce Dostęp. Osobie, która odeszła z Samorządu, ustaw rolę „zablokowany” — straci dostęp najpóźniej po minucie."],
   ["", ""],
   ["Legenda statusów", ""],
   ...STATUSES.map((s) => [s.value, s.description]),
