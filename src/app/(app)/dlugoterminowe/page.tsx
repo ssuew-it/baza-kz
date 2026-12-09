@@ -1,3 +1,4 @@
+import { Handshake } from "lucide-react";
 import { Suspense } from "react";
 import { TilesSkeleton } from "@/components/Skeletons";
 import { Tile } from "@/components/TileGrid";
@@ -10,8 +11,10 @@ async function LongTerm() {
   const tiles = toTiles(await getSnapshot()).filter((t) => t.longTerm);
   if (tiles.length === 0) {
     return (
-      <div className="empty">
-        Nie ma jeszcze współprac długoterminowych. Zaznacz „Długoterminowa” przy firmie w arkuszu lub w edycji firmy.
+      <div className="empty card">
+        <Handshake aria-hidden="true" />
+        <strong>Nie ma jeszcze stałych partnerów</strong>
+        <span>Zaznacz „Długoterminowa” przy firmie w arkuszu albo w edycji firmy.</span>
       </div>
     );
   }
@@ -26,12 +29,14 @@ async function LongTerm() {
 
 export default function LongTermPage() {
   return (
-    <>
-      <p className="eyebrow">Stali partnerzy</p>
-      <h1 className="page-title">Współprace długoterminowe</h1>
+    <div className="enter">
+      <header className="page-head">
+        <p className="eyebrow">Stali partnerzy</p>
+        <h1 className="large-title">Współprace długoterminowe</h1>
+      </header>
       <Suspense fallback={<TilesSkeleton />}>
         <LongTerm />
       </Suspense>
-    </>
+    </div>
   );
 }

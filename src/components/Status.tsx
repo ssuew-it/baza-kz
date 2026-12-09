@@ -7,21 +7,20 @@ export function statusColor(status: StatusValue | null): string {
 export function StatusBadge({ status, raw }: { status: StatusValue | null; raw?: string }) {
   const label = status ?? (raw ? `${raw} (spoza listy)` : "Brak statusu");
   return (
-    <span className="status">
-      <span className="status-dot" style={{ background: statusColor(status) }} aria-hidden="true" />
+    <span className="badge" style={{ ["--status" as string]: statusColor(status) }}>
       {label}
     </span>
   );
 }
 
-/** Newest-first ticks along the bottom edge of a business-card tile. */
-export function StatusTrail({ statuses }: { statuses: (StatusValue | null)[] }) {
-  if (statuses.length === 0) return <div className="trail trail-empty" aria-hidden="true" />;
+/** Recent contact outcomes, newest first (larger dot). */
+export function StatusDots({ statuses }: { statuses: (StatusValue | null)[] }) {
+  if (statuses.length === 0) return <span className="caption">Brak kontaktów</span>;
   return (
-    <div className="trail" aria-hidden="true">
+    <span className="dots" role="img" aria-label={`Ostatnie statusy: ${statuses.map((s) => s ?? "brak").join(", ")}`}>
       {statuses.map((s, i) => (
         <span key={i} style={{ background: statusColor(s) }} />
       ))}
-    </div>
+    </span>
   );
 }

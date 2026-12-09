@@ -9,33 +9,38 @@ async function Projects() {
   const s = await getSnapshot();
   const projects = [...s.projects].sort((a, b) => Number(a.archived) - Number(b.archived) || a.acronym.localeCompare(b.acronym));
   return (
-    <>
-      <div className="list-rows">
-        {projects.map((p) => (
-          <div key={p.acronym} className="list-row" style={{ opacity: p.archived ? 0.6 : 1 }}>
-            <span className="stamp">{p.acronym}</span>
-            <span className="grow">
-              {p.fullName || "—"}
-              {p.academicYear && <span className="field-hint"> · {p.academicYear}</span>}
-            </span>
-            <ArchiveProjectButton acronym={p.acronym} archived={p.archived} />
-          </div>
-        ))}
-      </div>
-      <h2 className="section-title">Nowy projekt</h2>
+    <div style={{ display: "grid", gap: 28, maxWidth: 720 }}>
+      <section className="group">
+        <h2 className="group-title">Projekty · {projects.length}</h2>
+        <div className="group-body card">
+          {projects.map((p) => (
+            <div key={p.acronym} className="list-row" style={{ opacity: p.archived ? 0.55 : 1 }}>
+              <span className="project-tag">{p.acronym}</span>
+              <span className="grow">
+                {p.fullName || "—"}
+                {p.academicYear && <span className="footnote"> · {p.academicYear}</span>}
+              </span>
+              <ArchiveProjectButton acronym={p.acronym} archived={p.archived} />
+            </div>
+          ))}
+        </div>
+        <p className="group-foot">Zarchiwizowane projekty nie pojawiają się w formularzu nowego kontaktu.</p>
+      </section>
       <ProjectForm />
-    </>
+    </div>
   );
 }
 
 export default function ProjectsPage() {
   return (
-    <>
-      <p className="eyebrow">Dla edytorów</p>
-      <h1 className="page-title">Projekty</h1>
+    <div className="enter">
+      <header className="page-head">
+        <p className="eyebrow">Dla edytorów</p>
+        <h1 className="large-title">Projekty</h1>
+      </header>
       <Suspense fallback={<CardSkeleton />}>
         <Projects />
       </Suspense>
-    </>
+    </div>
   );
 }

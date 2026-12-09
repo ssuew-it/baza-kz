@@ -1,25 +1,25 @@
 import Link from "next/link";
+import { Building2, ChevronRight, Handshake } from "lucide-react";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth/session";
 import { activeCompanies, longTermCompanies } from "@/lib/domain/queries";
 import { getSnapshot } from "@/lib/sheets/snapshot";
 
-function Arrow() {
-  return (
-    <span className="drawer-arrow" aria-hidden="true">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-        <path d="M5 12h14M13 6l6 6-6 6" />
-      </svg>
-    </span>
-  );
-}
+const greeting = () => {
+  const hour = Number(new Intl.DateTimeFormat("pl-PL", { hour: "numeric", hour12: false, timeZone: "Europe/Warsaw" }).format(new Date()));
+  return hour < 5 || hour >= 18 ? "Dobry wieczór" : "Dzień dobry";
+};
 
 async function Greeting() {
   const user = await requireUser();
-  return <>Cześć, {user.name.split(" ")[0]}</>;
+  return (
+    <>
+      {greeting()}, {user.name.split(" ")[0]}
+    </>
+  );
 }
 
-async function Counts({ kind }: { kind: "long" | "all" }) {
+async function Count({ kind }: { kind: "long" | "all" }) {
   await requireUser(); // keeps this dynamic: never prerender sheet data into the static shell
   const s = await getSnapshot();
   return <>{kind === "long" ? longTermCompanies(s).length : activeCompanies(s).length}</>;
@@ -27,35 +27,59 @@ async function Counts({ kind }: { kind: "long" | "all" }) {
 
 export default function StartPage() {
   return (
-    <>
-      <p className="eyebrow">
-        <Suspense fallback="Cześć">
-          <Greeting />
-        </Suspense>
-      </p>
-      <h1 className="page-title">Co chcesz sprawdzić?</h1>
-      <div className="drawers">
-        <Link href="/dlugoterminowe" className="drawer drawer-dark">
-          <Arrow />
-          <div className="drawer-count">
-            <Suspense fallback="–">
-              <Counts kind="long" />
-            </Suspense>
+    <div className="enter">
+      <header className="page-head">
+        <p className="eyebrow">
+          <Suspense fallback="Dzień dobry">
+            <Greeting />
+          </Suspense>
+        </p>
+        <h1 className="large-title">Co chcesz sprawdzić?</h1>
+      </header>
+
+      <div className="feature-grid">
+        <Link href="/dlugoterminowe" className="feature card feature-accent">
+          <div className="feature-top">
+            <span className="app-icon">
+              <Handshake aria-hidden="true" />
+            </span>
+            <ChevronRight className="feature-chevron" aria-hidden="true" />
           </div>
-          <h2 className="drawer-title">Współprace długoterminowe</h2>
-          <p>Partnerzy, z którymi współpracujemy stale: opiekunowie, mediapacki, wytyczne i historia.</p>
+          <div>
+            <h2 className="title-2">Współprace długoterminowe</h2>
+            <p className="subhead">Stali partnerzy Samorządu: opiekunowie, mediapacki, wytyczne i historia współpracy.</p>
+          </div>
+          <div className="feature-count">
+            <strong>
+              <Suspense fallback="–">
+                <Count kind="long" />
+              </Suspense>
+            </strong>
+            <span className="feature-count-label">partnerów</span>
+          </div>
         </Link>
-        <Link href="/baza" className="drawer">
-          <Arrow />
-          <div className="drawer-count">
-            <Suspense fallback="–">
-              <Counts kind="all" />
-            </Suspense>
+
+        <Link href="/baza" className="feature card">
+          <div className="feature-top">
+            <span className="app-icon">
+              <Building2 aria-hidden="true" />
+            </span>
+            <ChevronRight className="feature-chevron" aria-hidden="true" />
           </div>
-          <h2 className="drawer-title">Baza KZ</h2>
-          <p>Wszystkie firmy, z którymi Samorząd się kontaktował, i jak to się skończyło.</p>
+          <div>
+            <h2 className="title-2">Baza kontaktów</h2>
+            <p className="subhead">Wszystkie firmy, z którymi Samorząd się kontaktował, i jak to się skończyło.</p>
+          </div>
+          <div className="feature-count">
+            <strong>
+              <Suspense fallback="–">
+                <Count kind="all" />
+              </Suspense>
+            </strong>
+            <span className="feature-count-label">firm w bazie</span>
+          </div>
         </Link>
       </div>
-    </>
+    </div>
   );
 }

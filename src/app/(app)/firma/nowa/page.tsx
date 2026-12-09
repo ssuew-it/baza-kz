@@ -10,12 +10,14 @@ async function Guarded() {
 
 export default function NewCompanyPage() {
   return (
-    <>
-      <p className="eyebrow">Baza KZ</p>
-      <h1 className="page-title">Nowa firma</h1>
+    <div className="enter">
+      <header className="page-head">
+        <p className="eyebrow">Baza kontaktów</p>
+        <h1 className="large-title">Nowa firma</h1>
+      </header>
       <Suspense fallback={<CardSkeleton />}>
         <Guarded />
       </Suspense>
-    </>
+    </div>
   );
 }

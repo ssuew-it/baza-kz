@@ -1,25 +1,27 @@
 "use client";
 
+import { Archive, ArchiveRestore } from "lucide-react";
 import { useActionState } from "react";
 import { createProject, setProjectArchived } from "@/app/actions/projects";
 import type { FormState } from "@/lib/writes";
-import { FormMessage, TextField } from "./Field";
+import { FormMessage, Section, TextField } from "./Field";
 
 export function ProjectForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(createProject, undefined);
   const e = state?.errors ?? {};
+  const ok = state?.message?.startsWith("Dodano");
   return (
     <form action={action} className="form" noValidate>
-      <FormMessage message={state?.message} error={!state?.message?.startsWith("Dodano")} />
-      <div className="form-grid">
+      <FormMessage message={state?.message} error={!ok} />
+      <Section title="Nowy projekt" footer="Nowy projekt od razu pojawia się na liście w formularzu kontaktu i dostaje widok filtra w arkuszu." two>
         <TextField name="acronym" label="Akronim" placeholder="np. ME27" error={e.acronym} required />
         <TextField name="fullName" label="Pełna nazwa" placeholder="np. Mikołajki Ekonomiczne" />
         <TextField name="academicYear" label="Rok akademicki" placeholder="2026/27" />
         <TextField name="term" label="Termin" placeholder="np. grudzień 2026" />
         <TextField name="coordinator" label="Koordynator" className="span-2" />
-      </div>
+      </Section>
       <div className="actions">
-        <button type="submit" className="btn btn-primary" disabled={pending}>
+        <button type="submit" className="btn btn-filled" disabled={pending}>
           {pending ? "Dodaję…" : "Dodaj projekt"}
         </button>
       </div>
@@ -33,11 +35,12 @@ export function ArchiveProjectButton({ acronym, archived }: { acronym: string; a
     undefined,
   );
   return (
-    <form action={action}>
-      <button type="submit" className="btn btn-small" disabled={pending}>
+    <form action={action} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+      {state?.message && <span className="footnote">{state.message}</span>}
+      <button type="submit" className="btn btn-gray btn-sm" disabled={pending} aria-label={archived ? `Przywróć ${acronym}` : `Archiwizuj ${acronym}`}>
+        {archived ? <ArchiveRestore aria-hidden="true" /> : <Archive aria-hidden="true" />}
         {archived ? "Przywróć" : "Archiwizuj"}
       </button>
-      {state?.message && <span className="field-hint"> {state.message}</span>}
     </form>
   );
 }

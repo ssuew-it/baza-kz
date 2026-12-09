@@ -20,9 +20,10 @@ async function EditContact({ params }: { params: Promise<{ id: string }> }) {
   const projects = s.projects.filter((p) => !p.archived || p.acronym === contact.project).map((p) => p.acronym);
   return (
     <>
-      <h1 className="page-title">
-        Edycja wpisu: {contact.company} · {contact.project}
-      </h1>
+      <header className="page-head">
+        <p className="eyebrow">Edycja wpisu · {contact.project}</p>
+        <h1 className="large-title">{contact.company}</h1>
+      </header>
       <ContactForm
         contactId={contactRef(contact)}
         initial={{ ...contact, status: contact.status ?? "" }}
@@ -36,11 +37,10 @@ async function EditContact({ params }: { params: Promise<{ id: string }> }) {
 
 export default function EditContactPage({ params }: PageProps<"/kontakt/[id]/edycja">) {
   return (
-    <>
-      <p className="eyebrow">Historia kontaktu</p>
+    <div className="enter">
       <Suspense fallback={<CardSkeleton />}>
         <EditContact params={params} />
       </Suspense>
-    </>
+    </div>
   );
 }

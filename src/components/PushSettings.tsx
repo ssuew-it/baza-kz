@@ -76,42 +76,45 @@ export function PushSettings({ vapidPublicKey }: { vapidPublicKey: string }) {
     }
   }
 
-  if (support === "checking") return <p className="field-hint">Sprawdzam, czy to urządzenie obsługuje powiadomienia…</p>;
+  const note = (text: string, error?: boolean) => (
+    <div className="row row-stack">
+      <span className="row-value footnote" style={error ? { color: "var(--danger)" } : undefined}>
+        {text}
+      </span>
+    </div>
+  );
+
+  if (support === "checking") return note("Sprawdzam, czy to urządzenie obsługuje powiadomienia…");
   if (support === "ios-browser") {
-    return (
-      <p className="form-message">
-        Na iPhonie powiadomienia działają po dodaniu Bazy KZ do ekranu początkowego: w Safari stuknij Udostępnij → „Do ekranu
-        początkowego”, a potem otwórz aplikację z ikony i wróć tutaj.
-      </p>
+    return note(
+      "Na iPhonie powiadomienia działają po dodaniu Bazy KZ do ekranu początkowego: w Safari stuknij Udostępnij → „Do ekranu początkowego”, otwórz aplikację z ikony i wróć tutaj.",
     );
   }
-  if (support === "unsupported") return <p className="form-message">Ta przeglądarka nie obsługuje powiadomień push.</p>;
+  if (support === "unsupported") return note("Ta przeglądarka nie obsługuje powiadomień push.");
   if (support === "denied") {
-    return (
-      <p className="form-message" data-error="">
-        Powiadomienia są zablokowane w ustawieniach przeglądarki dla tej strony. Odblokuj je tam i odśwież stronę.
-      </p>
-    );
+    return note("Powiadomienia są zablokowane w ustawieniach przeglądarki dla tej strony. Odblokuj je tam i odśwież stronę.", true);
   }
 
   return (
-    <div style={{ display: "grid", gap: 10 }}>
+    <>
       {PUSH_KINDS.map((p) => (
-        <label key={p.kind} className="check">
+        <label key={p.kind} className="switch-row">
+          <span>{p.label}</span>
           <input
             type="checkbox"
+            role="switch"
+            className="switch"
             checked={enabled.includes(p.kind)}
             disabled={busy}
             onChange={(e) => toggle(p.kind, e.target.checked)}
           />
-          {p.label}
         </label>
       ))}
       {message && (
-        <p className="field-hint" role="status">
-          {message}
-        </p>
+        <div className="row row-stack" role="status">
+          <span className="row-value footnote">{message}</span>
+        </div>
       )}
-    </div>
+    </>
   );
 }

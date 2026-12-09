@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { setCompanyArchived } from "@/app/actions/companies";
+import { ArchiveToggle } from "@/components/ArchiveToggle";
 import { CompanyForm } from "@/components/forms/CompanyForm";
 import { CardSkeleton } from "@/components/Skeletons";
 import { requireEditorPage } from "@/lib/auth/session";
@@ -20,7 +20,10 @@ async function EditCompany({ params }: { params: Promise<{ ref: string }> }) {
 
   return (
     <>
-      <h1 className="page-title">Edycja: {company.name}</h1>
+      <header className="page-head">
+        <p className="eyebrow">Edycja firmy</p>
+        <h1 className="large-title">{company.name}</h1>
+      </header>
       <CompanyForm
         companyRef={cref}
         cancelHref={`/firma/${encodeURIComponent(cref)}`}
@@ -41,28 +44,27 @@ async function EditCompany({ params }: { params: Promise<{ ref: string }> }) {
           notes: company.notes,
         }}
       />
-      <form
-        style={{ marginTop: 24 }}
-        action={async () => {
-          "use server";
-          await setCompanyArchived(cref, !company.archived);
-        }}
-      >
-        <button type="submit" className="btn btn-small">
-          {company.archived ? "Przywróć firmę z archiwum" : "Archiwizuj firmę (zniknie z bazy, dane zostaną w arkuszu)"}
-        </button>
-      </form>
+      <section className="group" style={{ marginTop: 32 }}>
+        <h2 className="group-title">Archiwum</h2>
+        <div className="card" style={{ borderRadius: 16, padding: 16 }}>
+          <p className="footnote" style={{ margin: "0 0 12px" }}>
+            {company.archived
+              ? "Firma jest w archiwum — przywróć ją, żeby znów była widoczna w bazie."
+              : "Firma zniknie z bazy, ale jej dane i historia zostaną w arkuszu. Możesz ją później przywrócić."}
+          </p>
+          <ArchiveToggle companyRef={cref} archived={company.archived} />
+        </div>
+      </section>
     </>
   );
 }
 
 export default function EditCompanyPage({ params }: PageProps<"/firma/[ref]/edycja">) {
   return (
-    <>
-      <p className="eyebrow">Baza KZ</p>
+    <div className="enter">
       <Suspense fallback={<CardSkeleton />}>
         <EditCompany params={params} />
       </Suspense>
-    </>
+    </div>
   );
 }

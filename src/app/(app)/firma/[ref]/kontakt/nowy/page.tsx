@@ -14,7 +14,10 @@ async function NewContact({ params }: { params: Promise<{ ref: string }> }) {
   if (!company) notFound();
   return (
     <>
-      <h1 className="page-title">Nowy kontakt: {company.name}</h1>
+      <header className="page-head">
+        <p className="eyebrow">Nowy wpis w historii</p>
+        <h1 className="large-title">{company.name}</h1>
+      </header>
       <ContactForm
         contactId={null}
         initial={{ company: company.name, date: new Date().toISOString().slice(0, 10) }}
@@ -28,11 +31,10 @@ async function NewContact({ params }: { params: Promise<{ ref: string }> }) {
 
 export default function NewContactPage({ params }: PageProps<"/firma/[ref]/kontakt/nowy">) {
   return (
-    <>
-      <p className="eyebrow">Historia kontaktu</p>
+    <div className="enter">
       <Suspense fallback={<CardSkeleton />}>
         <NewContact params={params} />
       </Suspense>
-    </>
+    </div>
   );
 }

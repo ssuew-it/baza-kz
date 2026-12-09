@@ -1,46 +1,75 @@
+import { LogOut } from "lucide-react";
 import { Suspense } from "react";
+import { signOut } from "@/auth";
 import { PushSettings } from "@/components/PushSettings";
 import { CardSkeleton } from "@/components/Skeletons";
 import { requireUser } from "@/lib/auth/session";
 import { env } from "@/lib/env";
 import { isDemo } from "@/lib/demo";
 
-const ROLE_TEXT = {
-  przegladajacy: "Przeglądasz bazę. Dane kontaktowe odsłaniasz przyciskiem „Pokaż kontakt” (z dziennym limitem).",
-  edytor: "Jesteś edytorem: możesz dodawać i edytować firmy, kontakty i projekty.",
-  admin: "Jesteś adminem: edytujesz dane, a role i ustawienia zmieniasz w arkuszu (zakładki Dostęp i _Ustawienia).",
+const ROLE = {
+  przegladajacy: { name: "Przeglądający", text: "Przeglądasz bazę. Dane kontaktowe odsłaniasz przyciskiem „Pokaż kontakt” — z dziennym limitem." },
+  edytor: { name: "Edytor", text: "Dodajesz i edytujesz firmy, kontakty i projekty." },
+  admin: { name: "Admin", text: "Edytujesz dane; role i ustawienia zmieniasz w arkuszu (zakładki Dostęp i _Ustawienia)." },
 } as const;
 
 async function Settings() {
   const user = await requireUser();
   const vapid = isDemo() ? "" : env.VAPID_PUBLIC_KEY;
+  const role = ROLE[user.role];
   return (
-    <div className="form">
-      <div>
-        <h2 className="form-section">Konto</h2>
-        <p style={{ margin: "6px 0 0" }}>
-          {user.name} · {user.email}
-        </p>
-        <p className="field-hint">{ROLE_TEXT[user.role]}</p>
-      </div>
-      <div>
-        <h2 className="form-section" style={{ marginBottom: 10 }}>
-          Powiadomienia na tym urządzeniu
-        </h2>
-        <PushSettings vapidPublicKey={vapid} />
-      </div>
+    <div style={{ display: "grid", gap: 28, maxWidth: 640 }}>
+      <section className="group">
+        <h2 className="group-title">Konto</h2>
+        <div className="group-body card">
+          <div className="row">
+            <span className="row-label">Imię i nazwisko</span>
+            <span className="row-value">{user.name}</span>
+          </div>
+          <div className="row">
+            <span className="row-label">Mail</span>
+            <span className="row-value">{user.email}</span>
+          </div>
+          <div className="row">
+            <span className="row-label">Rola</span>
+            <span className="row-value">{role.name}</span>
+          </div>
+        </div>
+        <p className="group-foot">{role.text}</p>
+      </section>
+
+      <section className="group">
+        <h2 className="group-title">Powiadomienia na tym urządzeniu</h2>
+        <div className="group-body card">
+          <PushSettings vapidPublicKey={vapid} />
+        </div>
+      </section>
+
+      <form
+        action={async () => {
+          "use server";
+          await signOut({ redirectTo: "/login" });
+        }}
+      >
+        <button type="submit" className="btn btn-danger btn-block">
+          <LogOut aria-hidden="true" />
+          Wyloguj się
+        </button>
+      </form>
     </div>
   );
 }
 
 export default function SettingsPage() {
   return (
-    <>
-      <p className="eyebrow">Twoje konto</p>
-      <h1 className="page-title">Ustawienia</h1>
+    <div className="enter">
+      <header className="page-head">
+        <p className="eyebrow">Twoje konto</p>
+        <h1 className="large-title">Ustawienia</h1>
+      </header>
       <Suspense fallback={<CardSkeleton />}>
         <Settings />
       </Suspense>
-    </>
+    </div>
   );
 }

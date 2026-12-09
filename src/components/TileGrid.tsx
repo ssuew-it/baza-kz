@@ -1,33 +1,42 @@
 "use client";
 
 import Link from "next/link";
+import { SearchX, Search } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { filterTiles, type CompanyTile } from "@/lib/domain/tiles";
 import { CompanyLogo } from "./CompanyLogo";
-import { StatusTrail } from "./Status";
+import { StatusDots } from "./Status";
 
 export function Tile({ tile, showPeople }: { tile: CompanyTile; showPeople?: boolean }) {
   return (
-    <Link href={`/firma/${encodeURIComponent(tile.ref)}`} className="tile">
+    <Link href={`/firma/${encodeURIComponent(tile.ref)}`} className="tile card">
       <CompanyLogo name={tile.name} src={tile.logoUrl} />
-      <span className="tile-name">{tile.name}</span>
-      {tile.industry && <span className="tile-meta">{tile.industry}</span>}
+      <div>
+        <div className="tile-name">{tile.name}</div>
+        {tile.industry && <div className="tile-meta">{tile.industry}</div>}
+      </div>
       {showPeople && (tile.caretaker || tile.learners.length > 0) && (
-        <span className="tile-people">
+        <div className="tile-people">
           {tile.caretaker && (
-            <>
-              Opiekun: <strong>{tile.caretaker}</strong>
-              <br />
-            </>
+            <div>
+              Opiekun: <b>{tile.caretaker}</b>
+            </div>
           )}
           {tile.learners.length > 0 && (
-            <>
-              Uczą się: <strong>{tile.learners.join(", ")}</strong>
-            </>
+            <div>
+              Uczą się: <b>{tile.learners.join(", ")}</b>
+            </div>
           )}
-        </span>
+        </div>
       )}
-      <StatusTrail statuses={tile.statuses} />
+      <div className="tile-foot">
+        <StatusDots statuses={tile.statuses} />
+        {tile.projects.length > 0 && (
+          <span className="count-chip" title={tile.projects.join(", ")}>
+            {tile.projects.length} {tile.projects.length === 1 ? "projekt" : tile.projects.length < 5 ? "projekty" : "projektów"}
+          </span>
+        )}
+      </div>
     </Link>
   );
 }
@@ -42,20 +51,21 @@ export function SearchableTiles({ tiles }: { tiles: CompanyTile[] }) {
 
   return (
     <>
-      <div className="search">
-        <label htmlFor="search" className="sr-only">
-          Szukaj firmy
+      <div className="searchbar">
+        <label className="searchfield">
+          <span className="sr-only">Szukaj firmy</span>
+          <Search aria-hidden="true" />
+          <input
+            type="search"
+            autoComplete="off"
+            enterKeyHint="search"
+            placeholder="Szukaj firmy, branży lub projektu (np. JWK26)"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
         </label>
-        <input
-          id="search"
-          type="search"
-          autoComplete="off"
-          placeholder="Firma, branża albo projekt, np. JWK26"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
       </div>
-      <p className="result-count" aria-live="polite">
+      <p className="footnote" aria-live="polite" style={{ margin: "0 0 12px 4px" }}>
         {visible.length} {plural(visible.length)}
       </p>
       {visible.length > 0 ? (
@@ -65,8 +75,10 @@ export function SearchableTiles({ tiles }: { tiles: CompanyTile[] }) {
           ))}
         </div>
       ) : (
-        <div className="empty">
-          Nic nie pasuje do „{deferred}”. Sprawdź pisownię albo wpisz akronim projektu.
+        <div className="empty card">
+          <SearchX aria-hidden="true" />
+          <strong>Brak wyników dla „{deferred}”</strong>
+          <span>Sprawdź pisownię albo wpisz akronim projektu.</span>
         </div>
       )}
     </>
