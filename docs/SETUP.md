@@ -70,12 +70,12 @@ Przez CLI: `vercel env add NAZWA production` dla każdej zmiennej (klucz prywatn
 
 ## 8. Kopia zapasowa
 
-Raz w tygodniu kopię arkusza robi skrypt Google Apps Script na koncie właściciela arkusza. Kopie leżą w prywatnym folderze na jego Dysku; starsze niż pół roku trafiają do kosza.
+Kopię arkusza robi 1. i 15. dnia miesiąca skrypt Google Apps Script na koncie właściciela arkusza. Kopie trafiają do folderu „Baza KZ - kopie zapasowe” obok arkusza, więc widzą je osoby z dostępem do folderu nadrzędnego. Starsze niż pół roku trafiają do kosza.
 
 1. Zaloguj się na konto właściciela arkusza i wejdź na <https://script.google.com> → **Nowy projekt**.
 2. Usuń przykładowy kod i wklej zawartość pliku [`scripts/kopia-zapasowa.gs`](../scripts/kopia-zapasowa.gs).
 3. W pierwszej stałej wklej ID arkusza (część adresu między `/d/` a `/edit`). Zapisz projekt.
 4. U góry wybierz funkcję `zainstaluj`, kliknij **Uruchom** i zaakceptuj uprawnienia.
-5. Sprawdź, czy na Dysku pojawił się folder „Baza KZ - kopie zapasowe” z pierwszą kopią. Nie udostępniaj go.
+5. Sprawdź, czy obok arkusza pojawił się folder „Baza KZ - kopie zapasowe” z pierwszą kopią. Nie udostępniaj go nikomu więcej.
 
 Jeśli kopia się nie uda, Google wyśle mail na konto właściciela.
