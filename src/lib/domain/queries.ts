@@ -1,7 +1,27 @@
 import type { Company, Contact, Snapshot, StatusValue } from "@/lib/sheets/schema";
-import { normName } from "./ids";
+import { fingerprint, normName } from "./ids";
+import { firstBy, groupBy, indexed } from "./indexed";
 
-const byName = (a: Company, b: Company) => a.name.localeCompare(b.name, "pl");
+const collator = new Intl.Collator("pl");
+const byName = (a: Company, b: Company) => collator.compare(a.name, b.name);
+
+const companiesByName = indexed((rows: readonly Company[]) => firstBy(rows, (c) => normName(c.name)));
+const companiesById = indexed((rows: readonly Company[]) => firstBy(rows, (c) => c.id));
+const contactsById = indexed((rows: readonly Contact[]) => firstBy(rows, (c) => c.id));
+const contactsByProject = indexed((rows: readonly Contact[]) => groupBy(rows, (c) => normName(c.project)));
+
+/** Contacts of each company, newest first, undated last. */
+const contactsByCompany = indexed((rows: readonly Contact[]) => {
+  const map = groupBy(rows, (c) => normName(c.company));
+  for (const list of map.values()) {
+    list.sort((a, b) => {
+      if (!a.date) return b.date ? 1 : 0;
+      if (!b.date) return -1;
+      return b.date.localeCompare(a.date);
+    });
+  }
+  return map;
+});
 
 export function activeCompanies(s: Snapshot): Company[] {
   return s.companies.filter((c) => !c.archived).sort(byName);
@@ -17,12 +37,11 @@ export function longTermCompanies(s: Snapshot): Company[] {
 }
 
 export function companyById(s: Snapshot, id: string): Company | undefined {
-  return id ? s.companies.find((c) => c.id === id) : undefined;
+  return companiesById(s.companies).get(id);
 }
 
 export function companyByName(s: Snapshot, name: string): Company | undefined {
-  const wanted = normName(name);
-  return s.companies.find((c) => normName(c.name) === wanted);
+  return companiesByName(s.companies).get(normName(name));
 }
 
 /** URL-safe reference: the ID, or `n:<encoded name>` for manually added rows without ID. */
@@ -43,14 +62,7 @@ export function companyByRef(s: Snapshot, ref: string): Company | undefined {
 }
 
 export function companyHistory(s: Snapshot, company: Company): Contact[] {
-  const wanted = normName(company.name);
-  return s.contacts
-    .filter((c) => normName(c.company) === wanted)
-    .sort((a, b) => {
-      if (!a.date) return b.date ? 1 : 0;
-      if (!b.date) return -1;
-      return b.date.localeCompare(a.date);
-    });
+  return [...(contactsByCompany(s.contacts).get(normName(company.name)) ?? [])];
 }
 
 export function latestStatuses(s: Snapshot, company: Company, n = 3): (StatusValue | null)[] {
@@ -90,10 +102,7 @@ export function orphans(s: Snapshot): Orphan[] {
 
 /** Stable-ish fingerprint of a contact row's identifying content (for rows added by hand without ID). */
 export function contactFingerprint(c: Pick<Contact, "company" | "project" | "date" | "contactedBy">): string {
-  const text = [c.company, c.project, c.date, c.contactedBy].map(normName).join("|");
-  let hash = 5381;
-  for (let i = 0; i < text.length; i++) hash = ((hash * 33) ^ text.charCodeAt(i)) >>> 0;
-  return hash.toString(36);
+  return fingerprint([c.company, c.project, c.date, c.contactedBy]);
 }
 
 /** URL-safe reference: the ID, or `r<row>-<fingerprint>` for manually added rows without ID. */
@@ -103,7 +112,7 @@ export function contactRef(c: Contact): string {
 
 export function contactByRef(contacts: Contact[], ref: string): Contact | undefined {
   const m = ref.match(/^r(\d+)-([a-z0-9]+)$/);
-  if (!m) return ref ? contacts.find((c) => c.id === ref) : undefined;
+  if (!m) return contactsById(contacts).get(ref);
   const [, row, fingerprint] = m;
   const candidates = contacts.filter((c) => !c.id && contactFingerprint(c) === fingerprint);
   return candidates.find((c) => c.rowNumber === Number(row)) ?? candidates[0];
@@ -115,9 +124,7 @@ export type DuplicateId = { id: string; tab: "Firmy" | "Kontakty"; rows: number[
 export function duplicateIds(s: Snapshot): DuplicateId[] {
   const result: DuplicateId[] = [];
   const scan = (tab: DuplicateId["tab"], rows: { id: string; rowNumber: number }[]) => {
-    const byId = new Map<string, number[]>();
-    for (const r of rows) if (r.id) byId.set(r.id, [...(byId.get(r.id) ?? []), r.rowNumber]);
-    for (const [id, list] of byId) if (list.length > 1) result.push({ id, tab, rows: list });
+    for (const [id, list] of groupBy(rows, (r) => r.id)) if (list.length > 1) result.push({ id, tab, rows: list.map((r) => r.rowNumber) });
   };
   scan("Firmy", s.companies);
   scan("Kontakty", s.contacts);
@@ -151,8 +158,7 @@ export function projectSummary(s: Snapshot, acronym: string): ProjectSummary | n
   const project = s.projects.find((p) => normName(p.acronym) === normName(acronym));
   if (!project) return null;
   const latest = new Map<string, { company: Company; contact: Contact }>();
-  for (const contact of s.contacts) {
-    if (normName(contact.project) !== normName(project.acronym)) continue;
+  for (const contact of contactsByProject(s.contacts).get(normName(project.acronym)) ?? []) {
     const company = companyByName(s, contact.company);
     if (!company || company.archived) continue;
     const key = normName(company.name);
@@ -162,9 +168,14 @@ export function projectSummary(s: Snapshot, acronym: string): ProjectSummary | n
   const items = [...latest.values()];
   const groups = STATUS_ORDER.map((status) => ({
     status,
-    items: items.filter((i) => i.contact.status === status).sort((a, b) => a.company.name.localeCompare(b.company.name, "pl")),
+    items: items.filter((i) => i.contact.status === status).sort((a, b) => byName(a.company, b.company)),
   })).filter((g) => g.items.length > 0);
   return { project, total: items.length, groups };
+}
+
+/** How many companies were contacted for a project. */
+export function projectCompanyCount(s: Snapshot, acronym: string): number {
+  return new Set((contactsByProject(s.contacts).get(normName(acronym)) ?? []).map((c) => normName(c.company))).size;
 }
 
 /** Distinct industries already used, for suggestions in forms. */

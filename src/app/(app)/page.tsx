@@ -51,7 +51,7 @@ export default function StartPage() {
           </div>
           <div className="feature-count">
             <strong>
-              <Suspense fallback="–">
+              <Suspense fallback={<span className="bones"><span className="bone count-bone" /></span>}>
                 <Count kind="long" />
               </Suspense>
             </strong>
@@ -72,7 +72,7 @@ export default function StartPage() {
           </div>
           <div className="feature-count">
             <strong>
-              <Suspense fallback="–">
+              <Suspense fallback={<span className="bones"><span className="bone count-bone" /></span>}>
                 <Count kind="all" />
               </Suspense>
             </strong>

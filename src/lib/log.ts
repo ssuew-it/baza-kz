@@ -16,7 +16,15 @@ export async function appendLog(email: string, action: string, object: string): 
   await appendRow("dziennik", [time.toISOString(), email, action, object]);
 }
 
-/** Fresh (uncached) read — limits must not be bypassed by a stale cache. */
+/**
+ * For entries about something already saved: a failed log entry must not look like a failed save,
+ * or the user repeats it and creates a duplicate.
+ */
+export async function logSaved(email: string, action: string, object: string): Promise<void> {
+  await appendLog(email, action, object).catch((error) => console.error("[log] entry not written", action, error));
+}
+
+/** Fresh (uncached) read. */
 export async function readLog(): Promise<LogEntry[]> {
   if (isDemo()) return [...demoLog];
   return parseLog(await readTab("dziennik"));

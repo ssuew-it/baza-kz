@@ -3,7 +3,7 @@ import { fixture } from "../fixtures/snapshot";
 
 const authMock = vi.fn();
 vi.mock("@/auth", () => ({ auth: () => authMock() }));
-vi.mock("@/lib/sheets/snapshot", () => ({ getSnapshot: async () => fixture }));
+vi.mock("@/lib/sheets/snapshot", () => ({ getSnapshot: async () => fixture, readAccess: async () => fixture.access }));
 vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("next/navigation", () => ({ redirect: () => { throw new Error("redirect"); } }));
 

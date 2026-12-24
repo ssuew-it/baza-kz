@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ContactForm } from "@/components/forms/ContactForm";
-import { CardSkeleton } from "@/components/Skeletons";
+import { FormSkeleton } from "@/components/Skeletons";
 import { requireEditorPage } from "@/lib/auth/session";
 import { activeCompanies, companyByRef, companyRef } from "@/lib/domain/queries";
 import { getSnapshot } from "@/lib/sheets/snapshot";
@@ -32,7 +32,7 @@ async function NewContact({ params }: { params: Promise<{ ref: string }> }) {
 export default function NewContactPage({ params }: PageProps<"/firma/[ref]/kontakt/nowy">) {
   return (
     <div className="enter">
-      <Suspense fallback={<CardSkeleton />}>
+      <Suspense fallback={<FormSkeleton />}>
         <NewContact params={params} />
       </Suspense>
     </div>

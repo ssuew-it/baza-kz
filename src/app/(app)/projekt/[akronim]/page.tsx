@@ -4,10 +4,11 @@ import { ChevronLeft, PhoneOff } from "lucide-react";
 import { Suspense } from "react";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { formatDate } from "@/components/HistoryItem";
-import { CardSkeleton } from "@/components/Skeletons";
+import { ListSkeleton } from "@/components/Skeletons";
 import { statusColor } from "@/components/Status";
 import { requireUser } from "@/lib/auth/session";
 import { companyRef, projectSummary } from "@/lib/domain/queries";
+import { logoSrc } from "@/lib/drive";
 import { getSnapshot } from "@/lib/sheets/snapshot";
 
 const GROUP_LABEL: Record<string, string> = {
@@ -75,7 +76,7 @@ async function Project({ params }: { params: Promise<{ akronim: string }> }) {
             <div className="group-body card">
               {g.items.map(({ company, contact }) => (
                 <Link key={company.name} href={`/firma/${encodeURIComponent(companyRef(company))}`} className="list-row link-row">
-                  <CompanyLogo name={company.name} src={company.logo ? `/api/logo/${encodeURIComponent(companyRef(company))}` : null} />
+                  <CompanyLogo name={company.name} src={logoSrc(companyRef(company), company.logo)} />
                   <span className="grow">
                     <span className="headline">{company.name}</span>
                     <span className="footnote" style={{ display: "block" }}>
@@ -96,7 +97,7 @@ async function Project({ params }: { params: Promise<{ akronim: string }> }) {
 export default function ProjectPage({ params }: PageProps<"/projekt/[akronim]">) {
   return (
     <div className="enter">
-      <Suspense fallback={<CardSkeleton />}>
+      <Suspense fallback={<ListSkeleton />}>
         <Project params={params} />
       </Suspense>
     </div>

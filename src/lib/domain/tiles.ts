@@ -1,5 +1,7 @@
 import type { Snapshot, StatusValue } from "@/lib/sheets/schema";
+import { logoSrc } from "@/lib/drive";
 import { normName } from "./ids";
+import { indexed } from "./indexed";
 import { activeCompanies, baseCompanies, companyProjects, companyRef, doNotCall, latestStatuses, longTermCompanies } from "./queries";
 
 /** The only company data sent to the browser for lists — no contact details. */
@@ -24,7 +26,7 @@ export function toTiles(s: Snapshot, scope: "all" | "base" | "longTerm" = "all")
       ref,
       name: c.name,
       industry: c.industry,
-      logoUrl: c.logo ? `/api/logo/${encodeURIComponent(ref)}` : null,
+      logoUrl: logoSrc(ref, c.logo),
       longTerm: c.longTerm,
       caretaker: c.caretaker,
       learners: c.learners,
@@ -35,13 +37,12 @@ export function toTiles(s: Snapshot, scope: "all" | "base" | "longTerm" = "all")
   });
 }
 
+/** Normalized text of each tile, built once per list instead of on every keystroke. */
+const searchText = indexed((tiles: readonly CompanyTile[]) => tiles.map((t) => [t.name, t.industry, ...t.projects].map(normName).join("\n")));
+
 export function filterTiles(tiles: CompanyTile[], q: string): CompanyTile[] {
   const query = normName(q);
   if (!query) return tiles;
-  return tiles.filter(
-    (t) =>
-      normName(t.name).includes(query) ||
-      normName(t.industry).includes(query) ||
-      t.projects.some((p) => normName(p).includes(query)),
-  );
+  const text = searchText(tiles);
+  return tiles.filter((_, i) => text[i].includes(query));
 }

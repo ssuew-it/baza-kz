@@ -49,6 +49,9 @@ export function Tile({ tile, showPeople }: { tile: CompanyTile; showPeople?: boo
   );
 }
 
+/** Tiles rendered at first; the search always covers all of them. */
+const PAGE = 60;
+
 const plural = (n: number) =>
   n === 1 ? "firma" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "firmy" : "firm";
 
@@ -56,6 +59,7 @@ export function SearchableTiles({ tiles }: { tiles: CompanyTile[] }) {
   const [query, setQuery] = useState("");
   const deferred = useDeferredValue(query);
   const visible = filterTiles(tiles, deferred);
+  const [limit, setLimit] = useState(PAGE);
 
   return (
     <>
@@ -77,11 +81,20 @@ export function SearchableTiles({ tiles }: { tiles: CompanyTile[] }) {
         {visible.length} {plural(visible.length)}
       </p>
       {visible.length > 0 ? (
-        <div className="tiles">
-          {visible.map((tile) => (
-            <Tile key={tile.ref} tile={tile} />
-          ))}
-        </div>
+        <>
+          <div className="tiles">
+            {visible.slice(0, limit).map((tile) => (
+              <Tile key={tile.ref} tile={tile} />
+            ))}
+          </div>
+          {visible.length > limit && (
+            <div className="actions" style={{ justifyContent: "center", marginTop: 24 }}>
+              <button type="button" className="btn btn-gray" onClick={() => setLimit((n) => n + PAGE)}>
+                Pokaż kolejne ({visible.length - limit})
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <div className="empty card">
           <SearchX aria-hidden="true" />

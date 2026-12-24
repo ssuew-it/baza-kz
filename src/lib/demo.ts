@@ -5,6 +5,9 @@ export function isDemo(): boolean {
   return process.env.NODE_ENV !== "production" && process.env.DEMO_MODE === "1";
 }
 
+/** `DEMO_DELAY_MS=3000` imitates a slow sheet, to look at loading screens. */
+export const demoDelay = () => new Promise<void>((done) => setTimeout(done, Number(process.env.DEMO_DELAY_MS) || 0));
+
 export const DEMO_USER = { email: "demo@samorzad.ue.wroc.pl", name: "Ania Demo", role: "admin" as const };
 
 const c = (rowNumber: number, over: Partial<Company>): Company => ({
@@ -45,6 +48,7 @@ export const DEMO_SNAPSHOT: Snapshot = {
     c(7, { name: "Kancelaria Lex & Partnerzy", industry: "prawo" }),
     c(8, { name: "Pizzeria Neapol", industry: "gastronomia" }),
     c(9, { name: "Software House Bajt", industry: "IT" }),
+    c(10, { name: "Wydawnictwo Rynek", industry: "media", longTerm: true, caretaker: "Zuzanna Kowal" }),
   ],
   projects: [p(2, "DA26", "Dni Adaptacyjne 2026"), p(3, "JWK26", "Juwenalia 2026"), p(4, "TWE26", "Targi Wiedzy i Edukacji 2026"), p(5, "ME27", "Mikołajki Ekonomiczne 2027")],
   contacts: [
@@ -58,5 +62,4 @@ export const DEMO_SNAPSHOT: Snapshot = {
     k(9, { company: "Software House Bajt", project: "TWE26", date: "2026-02-11", status: "Zainteresowany – nie na teraz", statusRaw: "Zainteresowany – nie na teraz" }),
   ],
   access: [{ email: DEMO_USER.email, role: "admin" }],
-  settings: { limit_odsloniec: "20", mail_stopka: "kz@samorzad.example" },
 };

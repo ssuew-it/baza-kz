@@ -3,15 +3,15 @@ import { ChevronRight, LogOut, ScrollText } from "lucide-react";
 import { Suspense } from "react";
 import { signOut } from "@/auth";
 import { PushSettings } from "@/components/PushSettings";
-import { CardSkeleton } from "@/components/Skeletons";
+import { ListSkeleton } from "@/components/Skeletons";
 import { requireUser } from "@/lib/auth/session";
 import { env } from "@/lib/env";
 import { isDemo } from "@/lib/demo";
 
 const ROLE = {
-  przegladajacy: { name: "Przeglądający", text: "Możesz przeglądać całą bazę i zgłaszać nowe firmy. Mail i telefon zobaczysz po kliknięciu „Pokaż kontakt”, ale liczba odsłonięć na dzień jest ograniczona." },
+  przegladajacy: { name: "Przeglądający", text: "Możesz przeglądać całą bazę i zgłaszać nowe firmy. Mail i telefon zobaczysz po kliknięciu „Pokaż kontakt”, a każde odsłonięcie zapisuje się w dzienniku." },
   edytor: { name: "Edytor", text: "Dodajesz i edytujesz firmy, kontakty i projekty oraz rozpatrujesz zgłoszenia od działaczy." },
-  admin: { name: "Admin", text: "Masz uprawnienia edytora i wgląd w dziennik. Role i ustawienia zmieniasz w arkuszu, w zakładkach Dostęp i _Ustawienia." },
+  admin: { name: "Admin", text: "Masz uprawnienia edytora i wgląd w dziennik. Role zmieniasz w arkuszu, w zakładce Dostęp." },
 } as const;
 
 async function Settings() {
@@ -83,7 +83,7 @@ export default function SettingsPage() {
         <p className="eyebrow">Twoje konto</p>
         <h1 className="large-title">Ustawienia</h1>
       </header>
-      <Suspense fallback={<CardSkeleton />}>
+      <Suspense fallback={<ListSkeleton />}>
         <Settings />
       </Suspense>
     </div>

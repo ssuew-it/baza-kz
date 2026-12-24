@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronLeft, CircleCheck, Plus } from "lucide-react";
 import { Suspense } from "react";
 import { ProposalForm } from "@/components/forms/ProposalForm";
-import { CardSkeleton } from "@/components/Skeletons";
+import { FormSkeleton } from "@/components/Skeletons";
 import { requireUser } from "@/lib/auth/session";
 import { activeCompanies, companyRef } from "@/lib/domain/queries";
 import { readProposals } from "@/lib/proposals";
@@ -96,7 +96,7 @@ export default function NewProposalPage({ searchParams }: PageProps<"/zgloszenia
         <p className="eyebrow">Znasz firmę, której brakuje w bazie?</p>
         <h1 className="large-title">Zgłoś kontakt</h1>
       </header>
-      <Suspense fallback={<CardSkeleton />}>
+      <Suspense fallback={<FormSkeleton />}>
         <NewProposal searchParams={searchParams} />
       </Suspense>
     </div>

@@ -1,17 +1,19 @@
 import type { Person, Snapshot } from "@/lib/sheets/schema";
-import { normName } from "./ids";
+import { fingerprint, normName } from "./ids";
+import { groupBy, indexed } from "./indexed";
 
 export type PersonInput = { id: string; name: string; role: string; email: string; phone: string; notes: string };
 export type PublicPerson = { id: string; name: string; role: string; hasContact: boolean };
 
-/** Key for a person row: its ID, or `#<row>` for rows typed into the sheet by hand without an ID. */
-export const personKey = (p: { id: string; rowNumber: number }) => p.id || `#${p.rowNumber}`;
+/** Key for a person row: its ID, or `#<row>-<hash of name>` for rows typed by hand without an ID (rows can move). */
+export const personKey = (p: { id: string; rowNumber: number; name: string }) => p.id || `#${p.rowNumber}-${fingerprint([p.name])}`;
 
 const FIELDS = ["name", "role", "email", "phone", "notes"] as const;
 
+const personsByCompany = indexed((rows: readonly Person[]) => groupBy(rows, (p) => normName(p.company)));
+
 export function personsOf(s: Pick<Snapshot, "persons">, company: { name: string }): Person[] {
-  const wanted = normName(company.name);
-  return s.persons.filter((p) => normName(p.company) === wanted).sort((a, b) => a.rowNumber - b.rowNumber);
+  return [...(personsByCompany(s.persons).get(normName(company.name)) ?? [])].sort((a, b) => a.rowNumber - b.rowNumber);
 }
 
 /** Allowlist: only name and role reach the browser without a logged reveal. */
@@ -19,8 +21,11 @@ export function toPublicPerson(p: Person): PublicPerson {
   return { id: personKey(p), name: p.name, role: p.role, hasContact: Boolean(p.email || p.phone || p.notes) };
 }
 
-/** Diff between the company's people in the sheet and what the form submitted. */
-export function planPersonWrites(existing: Person[], submitted: PersonInput[]) {
+/**
+ * Diff between the company's people in the sheet and what the form submitted. `shown` lists the people the
+ * form was opened with: only they can be deleted, so someone added in the meantime is never lost.
+ */
+export function planPersonWrites(existing: Person[], submitted: PersonInput[], shown: string[]) {
   const byId = new Map(existing.filter((p) => p.id).map((p) => [p.id, p]));
   const kept = new Set<string>();
   const updates: { id: string; values: Omit<PersonInput, "id"> }[] = [];
@@ -35,7 +40,7 @@ export function planPersonWrites(existing: Person[], submitted: PersonInput[]) {
     const { id, ...values } = input;
     if (FIELDS.some((f) => current[f] !== values[f])) updates.push({ id, values });
   }
-  const deletes = existing.filter((p) => p.id && !kept.has(p.id));
+  const deletes = existing.filter((p) => p.id && shown.includes(p.id) && !kept.has(p.id));
   return { updates, appends, deletes };
 }
 

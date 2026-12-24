@@ -61,7 +61,7 @@ export default function BazaPage() {
         <p className="eyebrow">Wszystkie firmy</p>
         <h1 className="large-title">Baza kontaktów</h1>
       </header>
-      <Suspense fallback={<TilesSkeleton />}>
+      <Suspense fallback={<TilesSkeleton toolbar />}>
         <Base />
       </Suspense>
     </div>

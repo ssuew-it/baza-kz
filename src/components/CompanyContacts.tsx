@@ -76,7 +76,7 @@ export function CompanyContacts({ companyRef, persons, hasGeneral }: { companyRe
                   try {
                     setResult(await revealContact({ companyRef }));
                   } catch {
-                    setResult({ ok: false, error: "brak" });
+                    setResult({ ok: false });
                   }
                 })
               }
@@ -87,9 +87,7 @@ export function CompanyContacts({ companyRef, persons, hasGeneral }: { companyRe
           )}
           {result && !result.ok && (
             <span role="alert" className="field-error">
-              {result.error === "limit"
-                ? `Wykorzystano dzienny limit odsłonięć (${result.limit}). Spróbuj jutro.`
-                : "Nie udało się pobrać kontaktu. Spróbuj ponownie za chwilę."}
+              Nie udało się pobrać kontaktu. Spróbuj ponownie za chwilę.
             </span>
           )}
         </div>

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth/session";
 import { driveFileId } from "@/lib/drive";
 import { companyByRef } from "@/lib/domain/queries";
-import { driveApi } from "@/lib/sheets/client";
+import { getLogo } from "@/lib/logo";
 import { getSnapshot } from "@/lib/sheets/snapshot";
 
 /** Serves a company logo. Drive files are fetched with the service account, so the logo folder can stay private. */
@@ -19,13 +19,16 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/logo/[ref]">) {
   }
 
   try {
-    const drive = driveApi();
-    const meta = await drive.files.get({ fileId, fields: "mimeType", supportsAllDrives: true });
-    const mime = meta.data.mimeType ?? "";
-    if (!mime.startsWith("image/")) return new NextResponse(null, { status: 415 });
-    const file = await drive.files.get({ fileId, alt: "media", supportsAllDrives: true }, { responseType: "arraybuffer" });
-    return new NextResponse(file.data as ArrayBuffer, {
-      headers: { "Content-Type": mime, "Cache-Control": "private, max-age=3600" },
+    const logo = await getLogo(fileId);
+    if (!logo) return new NextResponse(null, { status: 415 });
+    return new NextResponse(logo.body, {
+      headers: {
+        "Content-Type": logo.mime,
+        "Cache-Control": "private, max-age=2592000",
+        // An SVG opened directly must not run scripts on the app's origin.
+        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+        "X-Content-Type-Options": "nosniff",
+      },
     });
   } catch {
     return new NextResponse(null, { status: 404 });

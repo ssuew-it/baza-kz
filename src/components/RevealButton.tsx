@@ -54,7 +54,7 @@ export function RevealButton({ align = "end", ...target }: Props) {
             try {
               setResult(await revealContact(target));
             } catch {
-              setResult({ ok: false, error: "brak" });
+              setResult({ ok: false });
             }
           })
         }
@@ -64,9 +64,7 @@ export function RevealButton({ align = "end", ...target }: Props) {
       </button>
       {result && !result.ok && (
         <span role="alert" className="field-error" style={{ textAlign: align === "end" ? "right" : "left" }}>
-          {result.error === "limit"
-            ? `Wykorzystano dzienny limit odsłonięć (${result.limit}). Spróbuj jutro.`
-            : "Nie udało się pobrać kontaktu. Spróbuj ponownie za chwilę."}
+          Nie udało się pobrać kontaktu. Spróbuj ponownie za chwilę.
         </span>
       )}
     </span>

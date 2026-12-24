@@ -83,7 +83,7 @@ describe("push for proposals", () => {
   });
   it("sends only to allowed emails when a filter is given", () => {
     const sub = (email: string): PushEntry => ({ rowNumber: 2, email, subscription: { endpoint: email, keys: { p256dh: "k", auth: "a" } }, kinds: ["nowe_zgloszenie"], createdAt: "" });
-    const out = selectRecipients([sub("a@x"), sub("B@x")], "nowe_zgloszenie", undefined, new Set(["b@x"]));
+    const out = selectRecipients([sub("a@x"), sub("B@x")], "nowe_zgloszenie", { onlyEmails: new Set(["b@x"]) });
     expect(out.map((e) => e.email)).toEqual(["B@x"]);
   });
 });

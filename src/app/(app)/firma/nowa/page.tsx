@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { CompanyForm } from "@/components/forms/CompanyForm";
-import { CardSkeleton } from "@/components/Skeletons";
+import { FormSkeleton } from "@/components/Skeletons";
 import { requireEditorPage } from "@/lib/auth/session";
 import { proposalToCompanyValues } from "@/lib/domain/proposals";
 import { companyRef, industriesOf } from "@/lib/domain/queries";
@@ -42,7 +42,7 @@ export default function NewCompanyPage({ searchParams }: PageProps<"/firma/nowa"
         <p className="eyebrow">Baza kontaktów</p>
         <h1 className="large-title">Nowa firma</h1>
       </header>
-      <Suspense fallback={<CardSkeleton />}>
+      <Suspense fallback={<FormSkeleton />}>
         <Guarded searchParams={searchParams} />
       </Suspense>
     </div>

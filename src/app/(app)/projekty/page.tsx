@@ -2,10 +2,10 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Suspense } from "react";
 import { ArchiveProjectButton, ProjectForm } from "@/components/forms/ProjectForm";
-import { CardSkeleton } from "@/components/Skeletons";
+import { ListSkeleton } from "@/components/Skeletons";
 import { roleAtLeast } from "@/lib/auth/domain";
 import { requireUser } from "@/lib/auth/session";
-import { normName } from "@/lib/domain/ids";
+import { projectCompanyCount } from "@/lib/domain/queries";
 import { getSnapshot } from "@/lib/sheets/snapshot";
 
 async function Projects() {
@@ -15,8 +15,6 @@ async function Projects() {
   const projects = [...s.projects]
     .filter((p) => canEdit || !p.archived)
     .sort((a, b) => Number(a.archived) - Number(b.archived) || b.acronym.slice(-2).localeCompare(a.acronym.slice(-2)) || a.acronym.localeCompare(b.acronym));
-  const companiesIn = (acronym: string) =>
-    new Set(s.contacts.filter((c) => normName(c.project) === normName(acronym)).map((c) => normName(c.company))).size;
 
   return (
     <div style={{ display: "grid", gap: 28, maxWidth: 720 }}>
@@ -30,7 +28,7 @@ async function Projects() {
                 <span className="grow">
                   <span className="headline">{p.fullName || p.acronym}</span>
                   <span className="footnote" style={{ display: "block" }}>
-                    {companiesIn(p.acronym)} firm{p.academicYear && ` · ${p.academicYear}`}
+                    {projectCompanyCount(s, p.acronym)} firm{p.academicYear && ` · ${p.academicYear}`}
                     {p.archived && " · w archiwum"}
                   </span>
                 </span>
@@ -54,7 +52,7 @@ export default function ProjectsPage() {
         <p className="eyebrow">Kto, z kim i z jakim skutkiem</p>
         <h1 className="large-title">Projekty</h1>
       </header>
-      <Suspense fallback={<CardSkeleton />}>
+      <Suspense fallback={<ListSkeleton />}>
         <Projects />
       </Suspense>
     </div>

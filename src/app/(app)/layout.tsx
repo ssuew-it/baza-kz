@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ActiveTabBar, ActiveTopNav } from "@/components/ActiveNav";
 import { TabBar, TopNav } from "@/components/Nav";
+import { Freshness } from "@/components/Freshness";
 import { TiltLayer } from "@/components/TiltLayer";
 import { UserBadge } from "@/components/UserBadge";
 
@@ -30,6 +31,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </p>
       </main>
       <TiltLayer />
+      <Suspense fallback={null}>
+        <Freshness />
+      </Suspense>
       <Suspense fallback={<TabBar pathname="" />}>
         <ActiveTabBar />
       </Suspense>

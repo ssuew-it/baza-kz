@@ -1,7 +1,7 @@
 import "server-only";
 import { columnOf, findRowById } from "@/lib/domain/rows";
 import { parseTable } from "@/lib/sheets/parse";
-import { appendRow, deleteRow, readTab, updateRow } from "@/lib/sheets/client";
+import { appendRow, deleteRows, readTab, updateRow } from "@/lib/sheets/client";
 import type { PushEntry } from "@/lib/sheets/schema";
 import type { PushStore } from "./notify";
 
@@ -53,11 +53,10 @@ export const sheetPushStore: PushStore & {
     return parsePush(await readTab("push"));
   },
 
-  remove(endpoint) {
+  remove(endpoints) {
     return serial(async () => {
-      const values = await readTab("push");
-      const row = findRowById(endpointColumn(values), endpoint);
-      if (row) await deleteRow("push", row);
+      const column = endpointColumn(await readTab("push"));
+      await deleteRows("push", endpoints.map((e) => findRowById(column, e)).filter((row) => row !== null));
     });
   },
 

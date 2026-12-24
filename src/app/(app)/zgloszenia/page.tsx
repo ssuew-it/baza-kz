@@ -3,7 +3,7 @@ import { ChevronLeft, Plus } from "lucide-react";
 import { Suspense } from "react";
 import { RejectProposal } from "@/components/forms/ProposalForm";
 import { formatDate } from "@/components/HistoryItem";
-import { CardSkeleton } from "@/components/Skeletons";
+import { ListSkeleton } from "@/components/Skeletons";
 import { requireEditorPage } from "@/lib/auth/session";
 import { pendingProposals } from "@/lib/domain/proposals";
 import { companyRef } from "@/lib/domain/queries";
@@ -119,7 +119,7 @@ export default function ProposalsPage() {
         <p className="eyebrow">Kontakty od działaczy</p>
         <h1 className="large-title">Zgłoszenia</h1>
       </header>
-      <Suspense fallback={<CardSkeleton />}>
+      <Suspense fallback={<ListSkeleton />}>
         <Proposals />
       </Suspense>
     </div>

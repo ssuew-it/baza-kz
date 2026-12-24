@@ -2,18 +2,18 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArchiveToggle } from "@/components/ArchiveToggle";
 import { CompanyForm } from "@/components/forms/CompanyForm";
-import { CardSkeleton } from "@/components/Skeletons";
+import { FormSkeleton } from "@/components/Skeletons";
 import { requireEditorPage } from "@/lib/auth/session";
 import { personKey, personsOf } from "@/lib/domain/persons";
 import { companyByRef, companyRef, industriesOf } from "@/lib/domain/queries";
 import { appendLog } from "@/lib/log";
 import { REVEAL_ACTION } from "@/lib/reveal";
-import { getSnapshot } from "@/lib/sheets/snapshot";
+import { getFreshSnapshot } from "@/lib/sheets/snapshot";
 
 async function EditCompany({ params }: { params: Promise<{ ref: string }> }) {
   const user = await requireEditorPage();
   const { ref } = await params;
-  const snapshot = await getSnapshot();
+  const snapshot = await getFreshSnapshot();
   const company = companyByRef(snapshot, decodeURIComponent(ref));
   if (!company) notFound();
   const cref = companyRef(company);
@@ -66,7 +66,7 @@ async function EditCompany({ params }: { params: Promise<{ ref: string }> }) {
 export default function EditCompanyPage({ params }: PageProps<"/firma/[ref]/edycja">) {
   return (
     <div className="enter">
-      <Suspense fallback={<CardSkeleton />}>
+      <Suspense fallback={<FormSkeleton />}>
         <EditCompany params={params} />
       </Suspense>
     </div>

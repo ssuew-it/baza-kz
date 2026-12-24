@@ -1,17 +1,17 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ContactForm } from "@/components/forms/ContactForm";
-import { CardSkeleton } from "@/components/Skeletons";
+import { FormSkeleton } from "@/components/Skeletons";
 import { requireEditorPage } from "@/lib/auth/session";
 import { activeCompanies, companyByName, companyRef, contactByRef, contactRef } from "@/lib/domain/queries";
 import { appendLog } from "@/lib/log";
 import { REVEAL_ACTION } from "@/lib/reveal";
-import { getSnapshot } from "@/lib/sheets/snapshot";
+import { getFreshSnapshot } from "@/lib/sheets/snapshot";
 
 async function EditContact({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireEditorPage();
   const { id } = await params;
-  const s = await getSnapshot();
+  const s = await getFreshSnapshot();
   const contact = contactByRef(s.contacts, decodeURIComponent(id));
   if (!contact) notFound();
   const company = companyByName(s, contact.company);
@@ -38,7 +38,7 @@ async function EditContact({ params }: { params: Promise<{ id: string }> }) {
 export default function EditContactPage({ params }: PageProps<"/kontakt/[id]/edycja">) {
   return (
     <div className="enter">
-      <Suspense fallback={<CardSkeleton />}>
+      <Suspense fallback={<FormSkeleton />}>
         <EditContact params={params} />
       </Suspense>
     </div>

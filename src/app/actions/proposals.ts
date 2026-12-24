@@ -3,10 +3,10 @@
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth/session";
 import { isDemo } from "@/lib/demo";
-import { appendLog } from "@/lib/log";
+import { logSaved } from "@/lib/log";
 import { appendProposal, readProposals, setProposalStatus } from "@/lib/proposals";
 import { notify } from "@/lib/push/send";
-import { getSnapshot } from "@/lib/sheets/snapshot";
+import { readAccess } from "@/lib/sheets/snapshot";
 import { validateProposal } from "@/lib/validation";
 import { editorOrError, formValues, GOOGLE_DOWN, type FormState } from "@/lib/writes";
 
@@ -24,9 +24,9 @@ export async function submitProposal(_prev: FormState, fd: FormData): Promise<Fo
   } catch {
     return { message: GOOGLE_DOWN, values: formValues(fd) };
   }
-  await appendLog(user.email, "zgloszenie", `${id} ${v.data.company}`).catch(() => undefined);
+  await logSaved(user.email, "zgloszenie", `${id} ${v.data.company}`);
 
-  const editors = new Set((await getSnapshot()).access.filter((a) => a.role === "edytor" || a.role === "admin").map((a) => a.email));
+  const editors = new Set((await readAccess().catch(() => [])).filter((a) => a.role === "edytor" || a.role === "admin").map((a) => a.email));
   await notify("nowe_zgloszenie", { title: "Nowe zgłoszenie w Bazie KZ", body: v.data.company, url: "/zgloszenia" }, { excludeEmail: user.email, onlyEmails: editors });
   redirect("/zgloszenia/nowe?wyslano=1");
 }
@@ -41,6 +41,6 @@ export async function rejectProposal(id: string, _prev: FormState, fd: FormData)
   const proposal = (await readProposals()).find((p) => p.id === id);
   if (!proposal || proposal.status !== "nowe") return { message: "To zgłoszenie zostało już rozpatrzone. Odśwież stronę." };
   if (!(await setProposalStatus(id, "odrzucone", guard.user.email, reason))) return { message: "Nie znaleziono zgłoszenia w arkuszu." };
-  await appendLog(guard.user.email, "zgloszenie_odrzucone", `${id} ${proposal.company}`).catch(() => undefined);
+  await logSaved(guard.user.email, "zgloszenie_odrzucone", `${id} ${proposal.company}`);
   redirect("/zgloszenia");
 }

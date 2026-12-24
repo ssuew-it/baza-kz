@@ -142,14 +142,6 @@ export function parseAccess(values: string[][]): AccessEntry[] {
   return entries;
 }
 
-export function parseSettings(values: string[][]): Record<string, string> {
-  const settings: Record<string, string> = {};
-  for (const r of parseTable(values, "ustawienia")) {
-    if (r.key) settings[r.key] = r.value;
-  }
-  return settings;
-}
-
 export function parseProposals(values: string[][]): Proposal[] {
   return parseTable(values, "zgloszenia")
     .filter((r) => r.company !== "")

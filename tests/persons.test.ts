@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { nextId } from "@/lib/domain/ids";
-import { personsOf, planPersonWrites, splitContact, toPublicPerson } from "@/lib/domain/persons";
+import { personKey, personsOf, planPersonWrites, splitContact, toPublicPerson } from "@/lib/domain/persons";
 import { proposalToCompanyValues } from "@/lib/domain/proposals";
 import { parsePersons, parseProposals } from "@/lib/sheets/parse";
 import { GENERAL_PROJECT, HEADERS, type Person } from "@/lib/sheets/schema";
@@ -70,7 +70,7 @@ describe("planPersonWrites", () => {
     const plan = planPersonWrites(existing, [
       { id: "O-0001", name: "Marta Zielińska", role: "", email: "m@x.pl", phone: "", notes: "" },
       { id: "", name: "Ola", role: "PR", email: "", phone: "", notes: "" },
-    ]);
+    ], ["O-0001", "O-0002"]);
     expect(plan.updates).toEqual([{ id: "O-0001", values: { name: "Marta Zielińska", role: "", email: "m@x.pl", phone: "", notes: "" } }]);
     expect(plan.appends.map((p) => p.name)).toEqual(["Ola"]);
     expect(plan.deletes.map((p) => p.id)).toEqual(["O-0002"]);
@@ -79,11 +79,20 @@ describe("planPersonWrites", () => {
     const plan = planPersonWrites(existing, [
       { id: "O-0001", name: "Marta", role: "", email: "m@x.pl", phone: "", notes: "" },
       { id: "O-0002", name: "Jan", role: "", email: "", phone: "", notes: "" },
-    ]);
+    ], ["O-0001", "O-0002"]);
     expect(plan).toEqual({ updates: [], appends: [], deletes: [] });
   });
+  it("never deletes people the form did not show", () => {
+    const marta = { id: "O-0001", name: "Marta", role: "", email: "m@x.pl", phone: "", notes: "" };
+    expect(planPersonWrites(existing, [marta], ["O-0001"]).deletes).toEqual([]); // Jan was added meanwhile
+    expect(planPersonWrites(existing, [], []).deletes).toEqual([]); // form opened without any people
+  });
+  it("keys rows without an ID by row and name, so a moved row is not mistaken for another person", () => {
+    expect(personKey(person({ rowNumber: 5, name: "Jan" }))).not.toBe(personKey(person({ rowNumber: 5, name: "Ola" })));
+    expect(personKey(person({ rowNumber: 5, name: "Jan" })).length).toBeLessThanOrEqual(20);
+  });
   it("treats an unknown id as a new person", () => {
-    expect(planPersonWrites([], [{ id: "O-0009", name: "X", role: "", email: "", phone: "", notes: "" }]).appends).toHaveLength(1);
+    expect(planPersonWrites([], [{ id: "O-0009", name: "X", role: "", email: "", phone: "", notes: "" }], []).appends).toHaveLength(1);
   });
 });
 

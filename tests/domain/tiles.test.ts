@@ -17,7 +17,7 @@ describe("toTiles", () => {
   it("links the logo through the app proxy only when a logo is set", () => {
     expect(tiles.every((t) => t.logoUrl === null)).toBe(true);
     const withLogo = toTiles({ ...s, companies: [{ ...s.companies[0], logo: "https://x.example/l.png" }] });
-    expect(withLogo[0].logoUrl).toBe("/api/logo/F-0001");
+    expect(withLogo[0].logoUrl).toMatch(/^\/api\/logo\/F-0001\?v=[a-z0-9]+$/);
   });
 
   it("never contains sensitive contact data", () => {

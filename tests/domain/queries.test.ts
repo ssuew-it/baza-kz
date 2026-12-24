@@ -142,3 +142,14 @@ describe("companyByRef with special characters", () => {
     expect(companyByRef(pct, decodeURIComponent(ref))?.name).toBe("100% Bio");
   });
 });
+
+import { projectCompanyCount } from "@/lib/domain/queries";
+
+describe("projectCompanyCount", () => {
+  it("counts each company once, whatever the letter case", () => {
+    const [k] = s.contacts;
+    const contacts = [{ ...k, company: "A", project: "X26" }, { ...k, company: "a ", project: "x26" }, { ...k, company: "B", project: "X26" }];
+    expect(projectCompanyCount({ ...s, contacts }, "x26")).toBe(2);
+    expect(projectCompanyCount({ ...s, contacts }, "Y26")).toBe(0);
+  });
+});

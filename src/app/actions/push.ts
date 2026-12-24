@@ -30,7 +30,7 @@ export async function savePushSubscription(raw: unknown, kinds: string[]): Promi
   const allowed = new Set<string>(pushKindsFor(user.role).map((p) => p.kind));
   const valid = kinds.filter((k): k is string => typeof k === "string" && allowed.has(k));
   if (valid.length === 0) {
-    if (owner) await sheetPushStore.remove(sub.data.endpoint);
+    if (owner) await sheetPushStore.remove([sub.data.endpoint]);
   } else {
     await sheetPushStore.upsert(user.email, sub.data, valid);
   }

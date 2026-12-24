@@ -236,6 +236,7 @@ export function CompanyForm({
     <form ref={form} action={action} className="form" noValidate>
       <FormMessage message={state?.message} error />
       {Object.keys(e).length > 1 && <FormMessage message="Popraw zaznaczone pola i zapisz jeszcze raz." error />}
+      {initialPersons.map((p) => p.id && <input key={p.id} type="hidden" name="person.shown" value={p.id} />)}
       {proposalId && <input type="hidden" name="proposalId" value={proposalId} />}
 
       <Section title="Firma" two footer="Wymagana jest tylko nazwa. Resztę możesz uzupełnić później.">

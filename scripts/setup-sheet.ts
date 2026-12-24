@@ -63,7 +63,6 @@ async function main() {
         ...headerData,
         { range: range("projekty", "A2"), values: [...SEED_PROJECTS.map((p) => [p, "", "2026/27", "", "", false]), [GENERAL_PROJECT.acronym, GENERAL_PROJECT.fullName, "", "", "", false]] },
         { range: range("dostep", "A2"), values: adminEmails.map((m) => [m, "admin", ""]) },
-        { range: range("ustawienia", "A2"), values: [["limit_odsloniec", "20"], ["mail_stopka", ""]] },
         { range: range("instrukcja", "A1"), values: INSTRUCTION_ROWS },
       ],
     },

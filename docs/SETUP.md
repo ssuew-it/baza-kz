@@ -58,8 +58,7 @@ npx web-push generate-vapid-keys     # → VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY
    ```
 
    Skrypt tworzy zakładki Firmy / Projekty / Kontakty / Dostęp / Instrukcja (+ ukryte techniczne), listy rozwijane, kolory statusów, ochronę zakładek i widoki filtrów. Wpisuje projekty DA26, JWK26, TWE26 i podanych adminów.
-3. Uzupełnij w zakładce `_Ustawienia` (Widok → pokaż ukryte arkusze) `mail_stopka` — mail pokazywany w stopce bazy.
-4. `npm run dev` → <http://localhost:3000>.
+3. `npm run dev` → <http://localhost:3000>.
 
 ## 7. Vercel
 
@@ -68,3 +67,15 @@ Projekt `baza-kz` w zespole **SSUEW IT**. Zmienne środowiskowe (Production + Pr
 - `AUTH_URL=https://<adres produkcyjny>`
 
 Przez CLI: `vercel env add NAZWA production` dla każdej zmiennej (klucz prywatny wklejaj w całości z `\n`).
+
+## 8. Kopia zapasowa
+
+Raz w tygodniu kopię arkusza robi skrypt Google Apps Script na koncie właściciela arkusza. Kopie leżą w prywatnym folderze na jego Dysku; starsze niż pół roku trafiają do kosza.
+
+1. Zaloguj się na konto właściciela arkusza i wejdź na <https://script.google.com> → **Nowy projekt**.
+2. Usuń przykładowy kod i wklej zawartość pliku [`scripts/kopia-zapasowa.gs`](../scripts/kopia-zapasowa.gs).
+3. W pierwszej stałej wklej ID arkusza (część adresu między `/d/` a `/edit`). Zapisz projekt.
+4. U góry wybierz funkcję `zainstaluj`, kliknij **Uruchom** i zaakceptuj uprawnienia.
+5. Sprawdź, czy na Dysku pojawił się folder „Baza KZ - kopie zapasowe” z pierwszą kopią. Nie udostępniaj go.
+
+Jeśli kopia się nie uda, Google wyśle mail na konto właściciela.

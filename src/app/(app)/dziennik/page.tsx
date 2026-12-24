@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { CardSkeleton } from "@/components/Skeletons";
+import { ListSkeleton } from "@/components/Skeletons";
 import { requireAdminPage } from "@/lib/auth/session";
 import { contactRef } from "@/lib/domain/queries";
 import { readLog } from "@/lib/log";
 import { ACTION_LABELS, describeObject, filterLog, logActions, revealsTodayByUser, type LogFilter } from "@/lib/logview";
-import { revealLimit } from "@/lib/reveal";
 import { getSnapshot } from "@/lib/sheets/snapshot";
 
 const LIMIT = 500;
@@ -23,7 +22,6 @@ async function Log({ searchParams }: { searchParams: Promise<Record<string, stri
   for (const k of s.contacts) names.set(contactRef(k), [k.company, k.project].filter(Boolean).join(" · "));
 
   const today = revealsTodayByUser(log, new Date());
-  const limit = revealLimit(s.settings);
   const entries = filterLog(log, filter, LIMIT);
   const filtered = Object.values(filter).some(Boolean);
 
@@ -40,14 +38,13 @@ async function Log({ searchParams }: { searchParams: Promise<Record<string, stri
             today.map((u) => (
               <Link key={u.email} href={`/dziennik?kto=${encodeURIComponent(u.email)}&akcja=odsloniecie_kontaktu`} className="row link-row">
                 <span className="row-label">{u.email}</span>
-                <span className="row-value" style={{ color: u.count >= limit ? "var(--danger)" : undefined, fontVariantNumeric: "tabular-nums" }}>
+                <span className="row-value" style={{ fontVariantNumeric: "tabular-nums" }}>
                   {u.count}
                 </span>
               </Link>
             ))
           )}
         </div>
-        <p className="group-foot">Limit dla przeglądających: {limit} dziennie. Edytorów i adminów limit nie dotyczy.</p>
       </section>
 
       <form className="group" method="get" action="/dziennik">
@@ -128,7 +125,7 @@ export default function LogPage({ searchParams }: PageProps<"/dziennik">) {
         <p className="eyebrow">Kto co odsłonił i zmienił</p>
         <h1 className="large-title">Dziennik</h1>
       </header>
-      <Suspense fallback={<CardSkeleton />}>
+      <Suspense fallback={<ListSkeleton />}>
         <Log searchParams={searchParams} />
       </Suspense>
     </div>

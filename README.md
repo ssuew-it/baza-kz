@@ -2,11 +2,11 @@
 
 Baza kontaktów zewnętrznych Komisji ds. Kontaktów Zewnętrznych Samorządu Studenckiego UEW: partnerzy, historia kontaktów przy projektach i współprace długoterminowe.
 
-Aplikacja jest nakładką na arkusz Google — **arkusz jest jedynym źródłem danych** i można go dalej edytować ręcznie (zmiany widać w aplikacji po ok. minucie).
+Aplikacja jest nakładką na arkusz Google — **arkusz jest jedynym źródłem danych** i można go dalej edytować ręcznie (strona pokazuje zmiany po chwili, sama się odświeża).
 
 - Logowanie tylko kontami `@samorzad.ue.wroc.pl` (Google).
 - Role: każdy z domeny przegląda; **edytor** i **admin** wpisani w zakładce `Dostęp`.
-- Dane kontaktowe (mail, telefon) odsłania się przyciskiem „Pokaż kontakt” — każde odsłonięcie trafia do ukrytej zakładki `_Dziennik`, z dziennym limitem dla przeglądających. Na ekranie jest znak wodny z danymi oglądającego.
+- Dane kontaktowe (mail, telefon) odsłania się przyciskiem „Pokaż kontakt”; każde odsłonięcie trafia do ukrytej zakładki `_Dziennik`. Pod odsłoniętym kontaktem widać, kto i kiedy go odsłonił.
 - PWA z powiadomieniami push (na start: „Nowy partner w bazie”).
 
 Projekt i decyzje: [`docs/superpowers/specs/2026-12-09-baza-kz-design.md`](docs/superpowers/specs/2026-12-09-baza-kz-design.md).
@@ -28,6 +28,8 @@ Podgląd bez Google (fikcyjne dane, tylko lokalnie — w produkcji wyłączony):
 DEMO_MODE=1 AUTH_SECRET=cokolwiek-dlugiego npm run dev
 ```
 
+`DEMO_DELAY_MS=3000` dodatkowo udaje wolny arkusz (do oglądania ekranów ładowania).
+
 ## Komendy
 
 | Komenda | Co robi |
@@ -36,6 +38,7 @@ DEMO_MODE=1 AUTH_SECRET=cokolwiek-dlugiego npm run dev
 | `npm test` | testy (Vitest) |
 | `npm run build` | build produkcyjny |
 | `npm run setup-sheet -- --admin …` | tworzy strukturę pustego arkusza |
+| `npm run repair-sheet` | przywraca listy rozwijane w arkuszu; z `-- --protect` także ochronę zakładek, z `-- --dry` tylko podgląd |
 
 ## Struktura
 

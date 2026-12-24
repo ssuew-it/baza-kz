@@ -82,5 +82,4 @@ export const fixture: Snapshot = {
     contact({ rowNumber: 7, id: "K-0006", company: "Nieistniejąca", project: "DA26", date: "2026-09-02" }),
   ],
   access: [{ email: "zuza@samorzad.ue.wroc.pl", role: "admin" }],
-  settings: { limit_odsloniec: "20" },
 };

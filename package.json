@@ -11,6 +11,8 @@
     "setup-sheet": "tsx scripts/setup-sheet.ts",
     "add-proposals-tab": "tsx scripts/add-proposals-tab.ts",
     "update-instructions": "tsx scripts/update-instructions.ts",
+    "typecheck": "tsc --noEmit",
+    "repair-sheet": "tsx scripts/repair-sheet.ts",
     "upgrade-sheet": "tsx scripts/upgrade-sheet.ts"
   },
   "dependencies": {

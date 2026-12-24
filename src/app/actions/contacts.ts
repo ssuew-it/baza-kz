@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 import { nextId } from "@/lib/domain/ids";
 import { cellUpdates, columnOf, toRow } from "@/lib/domain/rows";
 import { companyByName, companyRef, contactByRef } from "@/lib/domain/queries";
-import { appendLog } from "@/lib/log";
+import { logSaved } from "@/lib/log";
 import { appendRow, readTab, updateCells } from "@/lib/sheets/client";
 import { parseContacts } from "@/lib/sheets/parse";
-import { getSnapshot, invalidateSnapshot } from "@/lib/sheets/snapshot";
+import { getFreshSnapshot, invalidateSnapshot } from "@/lib/sheets/snapshot";
 import { GENERAL_PROJECT } from "@/lib/sheets/schema";
 import { validateContact } from "@/lib/validation";
 import { editorOrError, stamp, formValues, type FormState } from "@/lib/writes";
@@ -18,7 +18,7 @@ export async function saveContact(ref: string | null, _prev: FormState, fd: Form
   if ("error" in guard) return guard.error;
   const { user } = guard;
 
-  const s = await getSnapshot();
+  const s = await getFreshSnapshot();
   if (ref !== null && (typeof ref !== "string" || !contactByRef(s.contacts, ref))) {
     return { message: "Tego wpisu nie ma już w bazie. Odśwież stronę." };
   }
@@ -38,7 +38,8 @@ export async function saveContact(ref: string | null, _prev: FormState, fd: Form
     const sheet = await readTab("kontakty");
     const newId = nextId("K", columnOf("kontakty", sheet, "id")?.cells ?? []);
     await appendRow("kontakty", toRow("kontakty", { ...v.data, id: newId, ...stamp(user) }, sheet[0] ?? []));
-    await appendLog(user.email, "zapis_kontaktu", `${newId} (nowy)`);
+    invalidateSnapshot();
+    await logSaved(user.email, "zapis_kontaktu", `${newId} (nowy)`);
   } else {
     // Locate the row fresh (rows move when sorted by hand); ID-less manual rows get an ID now.
     const sheet = await readTab("kontakty");
@@ -46,9 +47,9 @@ export async function saveContact(ref: string | null, _prev: FormState, fd: Form
     if (!row) return { message: "Nie znaleziono wiersza tego wpisu w arkuszu. Odśwież stronę." };
     const id = row.id || nextId("K", columnOf("kontakty", sheet, "id")?.cells ?? []);
     await updateCells(cellUpdates("kontakty", sheet[0] ?? [], row.rowNumber, { ...v.data, id, ...stamp(user) }));
-    await appendLog(user.email, "zapis_kontaktu", id);
+    invalidateSnapshot();
+    await logSaved(user.email, "zapis_kontaktu", id);
   }
-  invalidateSnapshot();
   const company = companyByName(s, v.data.company);
   redirect(company ? `/firma/${encodeURIComponent(companyRef(company))}` : "/baza");
 }

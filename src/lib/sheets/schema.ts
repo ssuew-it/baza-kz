@@ -236,5 +236,4 @@ export type Snapshot = {
   projects: Project[];
   contacts: Contact[];
   access: AccessEntry[];
-  settings: Record<string, string>;
 };
